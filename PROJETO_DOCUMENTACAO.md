@@ -51,4 +51,31 @@ O sistema utiliza uma **Máquina de Estados Modular**, garantindo que as convers
 
 ---
 
+## ⚙️ Inicialização Automática (PM2)
+Para garantir que o bot esteja online 24h e inicie sozinho junto com o computador, utilize o **PM2**:
+
+1. **Instalação Global:**
+   ```bash
+   sudo npm install -g pm2
+   ```
+
+2. **Iniciar o Sistema:**
+   ```bash
+   cd "/home/douglas-paiva/Documentos/Projeto bot whatsapp"
+   pm2 start index.js --name "bot-informatica"
+   ```
+
+3. **Configurar Auto-start:**
+   ```bash
+   pm2 startup
+   # Execute a linha (sudo env PATH...) que o comando acima gerar.
+   pm2 save
+   ```
+
+4. **Gerenciamento:**
+   - `pm2 status`: Verifica se o bot está online.
+   - `pm2 logs bot-informatica`: Visualiza as mensagens.
+
+---
+
 > **Desenvolvido com excelência por Douglas Weslem da Silva Paiva.** 💻🚀
