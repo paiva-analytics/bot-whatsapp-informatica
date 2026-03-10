@@ -1,0 +1,13 @@
+{
+  "name": "bot-whatsapp-informatica",
+  "version": "1.0.0",
+  "description": "Bot de WhatsApp para Loja de Informática e Assistência Técnica",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "whatsapp-web.js": "^1.23.0",
+    "qrcode-terminal": "^0.12.0"
+  }
+}
