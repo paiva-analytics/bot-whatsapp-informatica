@@ -59,14 +59,16 @@ app.post('/api/config', (req, res) => {
 });
 
 const PORT = 3000;
-server.listen(PORT, async () => {
+server.listen(PORT, () => {
     console.log(`[SERVER] Painel iniciado em http://localhost:${PORT}`);
     
     // Abre automaticamente o navegador na tela de Configuração
-    try {
-        const open = (await import('open')).default;
-        await open(`http://localhost:${PORT}`);
-    } catch(e) {
-        console.log("Serviço de auto-abrir painel não disponível.");
-    }
+    const url = `http://localhost:${PORT}`;
+    const startCmd = process.platform === 'win32' ? 'start' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+    
+    require('child_process').exec(`${startCmd} ${url}`, (err) => {
+        if (err) {
+            console.log(`[AVISO] Não foi possível abrir o navegador automaticamente. Por favor, acesse manualmente: ${url}`);
+        }
+    });
 });
