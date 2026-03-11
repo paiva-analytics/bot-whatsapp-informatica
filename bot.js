@@ -5,7 +5,6 @@
 
 const { Client, LocalAuth, MessageMedia } = require('whatsapp-web.js');
 const { GoogleGenerativeAI } = require("@google/generative-ai");
-const fetch = require('node-fetch');
 const path = require('path');
 const fs = require('fs');
 
