@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Controle - Bot WhatsApp</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo">
+            <i class="fab fa-whatsapp"></i> BotManager
+        </div>
+        <ul class="nav">
+            <li class="active" onclick="switchTab('dashboard')"><i class="fas fa-home"></i> Painel Inicial</li>
+            <li onclick="switchTab('config-geral')"><i class="fas fa-cog"></i> Configs. Gerais</li>
+            <li onclick="switchTab('config-mensagens')"><i class="fas fa-comment-dots"></i> Mensagens</li>
+            <li onclick="switchTab('config-dispositivos')"><i class="fas fa-mobile-alt"></i> Equipamentos</li>
+        </ul>
+        <div class="footer-credits">
+            Desenvolvido por<br>
+            <strong>Douglas W. Paiva</strong>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1><span id="current-tab-title">Painel Inicial</span></h1>
+            <div class="status-badge" id="bot-status-badge">
+                <i class="fas fa-circle"></i> <span id="bot-status-text">Carregando...</span>
+            </div>
+        </header>
+
+        <!-- DASHBOARD TAB -->
+        <div id="tab-dashboard" class="tab-content active">
+            <div class="cards-container">
+                <div class="card status-card">
+                    <h2>Controle do Robô</h2>
+                    <p>Ao iniciar o bot, aguarde o QR Code aparecer na tela se não estiver autenticado.</p>
+                    <div class="button-group">
+                        <button id="btn-start" class="btn btn-success" onclick="toggleBot('start')"><i class="fas fa-play"></i> Iniciar Bot</button>
+                        <button id="btn-stop" class="btn btn-danger" onclick="toggleBot('stop')" disabled><i class="fas fa-stop"></i> Parar Bot</button>
+                    </div>
+                </div>
+                <div class="card qr-card" id="qr-container" style="display: none;">
+                    <h2>Autenticação Necessária</h2>
+                    <p>Leia o QR Code com seu WhatsApp para conectar.</p>
+                    <div id="qrcode"></div>
+                </div>
+            </div>
+
+            <div class="card logs-card">
+                <h2>Terminal de Logs</h2>
+                <div class="terminal" id="terminal-logs">
+                    <div>[SISTEMA] Aguardando ação...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIG: GERAL TAB -->
+        <div id="tab-config-geral" class="tab-content">
+            <div class="card">
+                <h2>Informações da Loja</h2>
+                <form id="form-geral">
+                    <div class="form-group">
+                        <label>Nome da Loja</label>
+                        <input type="text" id="cfg-storeName" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Link de Localização (Google Maps)</label>
+                        <input type="url" id="cfg-locationLink" required>
+                    </div>
+                </form>
+
+                <h2>Opções do Menu Principal</h2>
+                <form id="form-menuOptions">
+                    <div class="form-group">
+                        <label>Opção 1: Vendas</label>
+                        <input type="text" id="cfg-menu-sales">
+                    </div>
+                    <div class="form-group">
+                        <label>Opção 2: Serviços</label>
+                        <input type="text" id="cfg-menu-services">
+                    </div>
+                    <div class="form-group">
+                        <label>Opção 3: Status</label>
+                        <input type="text" id="cfg-menu-status">
+                    </div>
+                    <div class="form-group">
+                        <label>Opção 4: Atendente</label>
+                        <input type="text" id="cfg-menu-attendant">
+                    </div>
+                    <div class="form-group">
+                        <label>Opção 5: Localização</label>
+                        <input type="text" id="cfg-menu-location">
+                    </div>
+                </form>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIG: MENSAGENS TAB -->
+        <div id="tab-config-mensagens" class="tab-content">
+            <div class="card">
+                <h2>Textos de Resposta</h2>
+                <p>Variáveis permitidas: {storeName}, {name}, etc. (Mantenha-as envoltas nas chaves)</p>
+                <form id="form-messages">
+                    <div class="form-group">
+                        <label>Mensagem de Boas-Vindas</label>
+                        <textarea id="cfg-msg-welcome" rows="6"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Resposta p/ Vendas</label>
+                        <textarea id="cfg-msg-sales" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Resposta p/ Suporte</label>
+                        <textarea id="cfg-msg-support" rows="5"></textarea>
+                    </div>
+                     <div class="form-group">
+                        <label>Resposta p/ Menu Defeitos</label>
+                        <textarea id="cfg-msg-defects" rows="5"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Finalização de Cadastro (Vendas)</label>
+                        <textarea id="cfg-msg-checkout_sales" rows="5"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Finalização de Cadastro (Suporte)</label>
+                        <textarea id="cfg-msg-checkout_support" rows="5"></textarea>
+                    </div>
+                </form>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIG: DISPOSITIVOS TAB -->
+        <div id="tab-config-dispositivos" class="tab-content">
+            <div class="card">
+                <h2>Equipamentos Atendidos</h2>
+                <form id="form-devices">
+                    <div class="form-group">
+                        <label>Equipamento 1</label>
+                        <input type="text" id="cfg-dev-1">
+                    </div>
+                    <div class="form-group">
+                        <label>Equipamento 2</label>
+                        <input type="text" id="cfg-dev-2">
+                    </div>
+                    <div class="form-group">
+                        <label>Equipamento 3</label>
+                        <input type="text" id="cfg-dev-3">
+                    </div>
+                    <div class="form-group">
+                        <label>Equipamento 4</label>
+                        <input type="text" id="cfg-dev-4">
+                    </div>
+                    <div class="form-group">
+                        <label>Equipamento 5</label>
+                        <input type="text" id="cfg-dev-5">
+                    </div>
+                </form>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Bibliotecas externas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
