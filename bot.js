@@ -4,6 +4,7 @@
  */
 
 const { Client, LocalAuth, MessageMedia } = require('whatsapp-web.js');
+const { GoogleGenerativeAI } = require("@google/generative-ai");
 const path = require('path');
 const fs = require('fs');
 
@@ -78,6 +79,33 @@ class WhatsAppBot {
     setStatus(newStatus) {
         this.status = newStatus;
         if(this.io) this.io.emit('bot_status', newStatus);
+    }
+
+    async sendMessage(to, text) {
+        if (!client) return false;
+        try {
+            await client.sendMessage(to, text);
+            if(this.io) this.io.emit('chat_message', { from: 'me', to, body: text, timestamp: new Date() });
+            return true;
+        } catch(e) {
+            this.log(`Erro ao enviar mensagem manual: ${e.message}`);
+            return false;
+        }
+    }
+
+    async notifyTelegram(message) {
+        const config = getConfig();
+        if (!config.telegram || !config.telegram.token || !config.telegram.chatId) return;
+        try {
+            const url = `https://api.telegram.org/bot${config.telegram.token}/sendMessage`;
+            await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: config.telegram.chatId, text: `🔔 *NOVO LEAD:* \n\n${message}`, parse_mode: 'Markdown' })
+            });
+        } catch(e) {
+            this.log(`Erro ao notificar Telegram: ${e.message}`);
+        }
     }
 
     async start() {
@@ -215,7 +243,10 @@ class WhatsAppBot {
                 const pushname = contact.pushname || contact.name || 'Cliente';
                 const config = getConfig();
 
-                // 1. CHECAGEM DE HORÁRIO DE FUNCIONAMENTO
+                // 2. EMITIR PARA CHAT EM TEMPO REAL (PAINEL)
+                if(this.io) this.io.emit('chat_message', { from: msg.from, body: msg.body, pushname, timestamp: new Date() });
+
+                // 1. CHECAGEM DE HORÁRIO DE FUNCIONAMENTO (MESMA LÓGICA ANTERIOR...)
                 if (config.businessHours) {
                     const { start, end, active_days, closedMessage } = config.businessHours;
                     if (start && end && closedMessage) {
@@ -223,7 +254,6 @@ class WhatsAppBot {
                         const currentDay = currentDate.getDay(); // 0(Dom) - 6(Sab)
                         const timeNum = currentDate.getHours() * 60 + currentDate.getMinutes();
                         
-                        // Converter active_days [1,2,3,4,5] que vem do painel
                         const activeDaysArr = Array.isArray(active_days) ? active_days.map(Number) : [];
                         
                         let isClosed = !activeDaysArr.includes(currentDay);
@@ -236,14 +266,13 @@ class WhatsAppBot {
                             if (sNum <= eNum) {
                                 if (timeNum < sNum || timeNum > eNum) isClosed = true;
                             } else {
-                                // Madrugada (Ex: 18:00 as 08:00)
                                 if (timeNum < sNum && timeNum > eNum) isClosed = true;
                             }
                         }
 
                         if (isClosed) {
                             await client.sendMessage(from, formatMsg(closedMessage, { ...config, name: pushname }));
-                            return; // Não avança o bot
+                            return;
                         }
                     }
                 }
@@ -252,16 +281,35 @@ class WhatsAppBot {
                     delete userStates[from];
                 }
 
-                // 2. CHECAGEM DE FAQ MODO AUTOMÁTICO ANTES DO MENU
+                // 3. CHECAGEM DE FAQ MODO AUTOMÁTICO
                 if (!userStates[from] || userStates[from].stage === 'main_menu') {
                     if (config.faq && Array.isArray(config.faq)) {
                         const foundFaq = config.faq.find(f => f.keyword && bodyLow.includes(f.keyword.toLowerCase()));
                         if (foundFaq) {
                             const formatted = formatMsg(foundFaq.response, { ...config, name: pushname });
                             await client.sendMessage(from, formatted);
-                            // Opcional: Mandar o menu depois ou não fazer nada para aguardar a pessoa interagir.
                             return; 
                         }
+                    }
+                }
+
+                // 4. INTELIGÊNCIA ARTIFICIAL (GEMINI FALLBACK)
+                if (!userStates[from] && config.ai && config.ai.enabled && config.ai.apiKey) {
+                    try {
+                        const genAI = new GoogleGenerativeAI(config.ai.apiKey);
+                        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+                        
+                        const systemPrompt = formatMsg(config.ai.prompt, { ...config });
+                        const prompt = `${systemPrompt}\n\nCliente: ${body}\nAtendente:`;
+                        
+                        const result = await model.generateContent(prompt);
+                        const response = await result.response;
+                        const text = response.text();
+                        
+                        await client.sendMessage(from, text);
+                        return; // O Gemini respondeu, não entra no menu fixo
+                    } catch(e) {
+                        this.log(`Erro no Gemini: ${e.message}`);
                     }
                 }
 
@@ -454,16 +502,21 @@ class WhatsAppBot {
                     if (fs.existsSync(leadsPath)) {
                         try { leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8')); } catch(e){}
                     }
-                    leads.push({
+                    const leadObj = {
                         name: state.customerName,
                         phone: state.phone,
                         email: state.email,
+                        status: 'novo', // Default status for Kanban
                         type: state.customerType,
                         category: state.type === 'venda' ? 'Vendas' : 'Suporte',
                         request: state.type === 'venda' ? state.product : `${state.device} ${state.brand || ''} ${state.model || ''} - ${state.defect}`,
                         date: new Date().toLocaleString('pt-BR')
-                    });
+                    };
+                    leads.push(leadObj);
                     fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2), 'utf8');
+
+                    // Notificar Telegram
+                    this.notifyTelegram(`✅ *Lead Finalizado:* ${leadObj.name}\n📱 *Tel:* ${leadObj.phone}\n🛠️ *Setor:* ${leadObj.category}\n📝 *Pedido:* ${leadObj.request}`);
 
                     delete userStates[from];
                 } else {

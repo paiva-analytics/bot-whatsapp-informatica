@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="style.css">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.8.1/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
     <div class="sidebar">
@@ -15,11 +16,14 @@
         </div>
         <ul class="nav">
             <li class="active" onclick="switchTab('dashboard')"><i class="fas fa-home"></i> Painel Inicial</li>
+            <li onclick="switchTab('kanban')"><i class="fas fa-columns"></i> Kanban CRM</li>
+            <li onclick="switchTab('chat')"><i class="fas fa-comments"></i> Central de Chat</li>
             <li onclick="switchTab('leads')"><i class="fas fa-users"></i> Gestão de Leads</li>
+            <li onclick="switchTab('analytics')"><i class="fas fa-chart-pie"></i> Estatísticas</li>
             <li onclick="switchTab('config-geral')"><i class="fas fa-cog"></i> Configs. Gerais</li>
             <li onclick="switchTab('config-mensagens')"><i class="fas fa-comment-dots"></i> Mensagens</li>
             <li onclick="switchTab('config-dispositivos')"><i class="fas fa-mobile-alt"></i> Equipamentos</li>
-            <li onclick="switchTab('config-avancada')"><i class="fas fa-sliders-h"></i> Avançado / Premium</li>
+            <li onclick="switchTab('config-avancada')"><i class="fas fa-sliders-h"></i> Avançado / Enterprise</li>
         </ul>
         <div class="footer-credits">
             Desenvolvido por<br>
@@ -34,6 +38,45 @@
                 <i class="fas fa-circle"></i> <span id="bot-status-text">Carregando...</span>
             </div>
         </header>
+
+        <!-- KANBAN TAB -->
+        <div id="tab-kanban" class="tab-content">
+            <div class="kanban-board">
+                <div class="kanban-column" id="col-novo" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <div class="kanban-header">Novos Leads</div>
+                    <div class="kanban-cards" id="cards-novo"></div>
+                </div>
+                <div class="kanban-column" id="col-atendimento" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <div class="kanban-header">Em Atendimento</div>
+                    <div class="kanban-cards" id="cards-atendimento"></div>
+                </div>
+                <div class="kanban-column" id="col-orcamento" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <div class="kanban-header">Orçamento Enviado</div>
+                    <div class="kanban-cards" id="cards-orcamento"></div>
+                </div>
+                <div class="kanban-column" id="col-finalizado" ondrop="drop(event)" ondragover="allowDrop(event)">
+                    <div class="kanban-header">Finalizado / OS</div>
+                    <div class="kanban-cards" id="cards-finalizado"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CHAT TAB -->
+        <div id="tab-chat" class="tab-content">
+            <div class="chat-container">
+                <div class="chat-list" id="chat-list">
+                    <!-- List of active conversations -->
+                </div>
+                <div class="chat-window">
+                    <div class="chat-header" id="active-chat-name">Selecione um contato</div>
+                    <div class="chat-messages" id="chat-messages"></div>
+                    <div class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Digite uma mensagem..." onkeypress="if(event.key==='Enter') sendManualMessage()">
+                        <button onclick="sendManualMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- DASHBOARD TAB -->
         <div id="tab-dashboard" class="tab-content active">
@@ -85,6 +128,20 @@
                             <!-- Leads dynamically injected here -->
                         </tbody>
                     </table>
+                </div>
+            </div>
+        </div>
+
+        </div>
+
+        <!-- ANALYTICS TAB -->
+        <div id="tab-analytics" class="tab-content">
+            <div class="cards-container">
+                <div class="card" style="flex: 1;">
+                    <canvas id="chart-categories"></canvas>
+                </div>
+                <div class="card" style="flex: 1;">
+                    <canvas id="chart-daily"></canvas>
                 </div>
             </div>
         </div>
@@ -257,6 +314,35 @@
                 <div class="actions">
                     <button class="btn btn-primary" onclick="addFaqRow('', '')"><i class="fas fa-plus"></i> Adicionar Regra FAQ</button>
                 </div>
+
+                <h2 style="margin-top: 40px;">Cérebro de Inteligência Artificial (Gemini)</h2>
+                <form id="form-ai">
+                    <div class="form-group">
+                        <label><input type="checkbox" id="cfg-ai-enabled"> Ativar Inteligência Artificial (Fallback)</label>
+                    </div>
+                    <div class="form-group">
+                        <label>Google API Key (Gemini)</label>
+                        <input type="password" id="cfg-ai-apiKey" placeholder="Cole sua chave aqui">
+                    </div>
+                    <div class="form-group">
+                        <label>Prompt de Personalidade do Robô</label>
+                        <textarea id="cfg-ai-prompt" rows="4"></textarea>
+                    </div>
+                </form>
+
+                <h2>Notificações de Alerta (Telegram)</h2>
+                <form id="form-telegram">
+                    <div style="display: flex; gap: 15px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Token do Bot Telegram</label>
+                            <input type="password" id="cfg-tg-token">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>ID do Chat / Grupo</label>
+                            <input type="text" id="cfg-tg-chatId">
+                        </div>
+                    </div>
+                </form>
                 
                 <h2 style="margin-top: 40px;">Envio de Arquivos (Logo e Catálogo)</h2>
                 <div style="display: flex; gap: 20px;">

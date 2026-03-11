@@ -1,5 +1,8 @@
 const socket = io();
 let qrcodeInstance = null;
+let charts = {};
+let activeChat = null;
+let chatHistory = {}; // { from: [msgs] }
 
 // ==========================================
 // TABS E NAVEGAÇÃO
@@ -12,9 +15,10 @@ function switchTab(tabId) {
     event.currentTarget.classList.add('active');
     document.getElementById('current-tab-title').innerText = event.currentTarget.innerText.trim();
     
-    if (tabId === 'leads') {
-        loadLeads();
-    }
+    if (tabId === 'leads') loadLeads();
+    if (tabId === 'kanban') loadKanban();
+    if (tabId === 'chat') renderChatList();
+    if (tabId === 'analytics') loadAnalytics();
 }
 
 // ==========================================
@@ -112,6 +116,17 @@ socket.on('bot_qr', (qrData) => {
     }
 });
 
+socket.on('chat_message', (data) => {
+    const contactId = data.from === 'me' ? data.to : data.from;
+    if (!chatHistory[contactId]) chatHistory[contactId] = [];
+    chatHistory[contactId].push(data);
+    
+    if (activeChat === contactId) {
+        renderMessages(contactId);
+    }
+    renderChatList();
+});
+
 // ==========================================
 // CONFIGURAÇÕES (CARREGAR E SALVAR)
 // ==========================================
@@ -146,6 +161,15 @@ async function loadConfig() {
         document.getElementById('cfg-msg-checkout_sales').value = config.messages?.checkout_sales || '';
         document.getElementById('cfg-msg-checkout_support').value = config.messages?.checkout_support || '';
         
+        // IA
+        document.getElementById('cfg-ai-enabled').checked = config.ai?.enabled || false;
+        document.getElementById('cfg-ai-apiKey').value = config.ai?.apiKey || '';
+        document.getElementById('cfg-ai-prompt').value = config.ai?.prompt || '';
+
+        // Telegram
+        document.getElementById('cfg-tg-token').value = config.telegram?.token || '';
+        document.getElementById('cfg-tg-chatId').value = config.telegram?.chatId || '';
+
         // Horário de Funcionamento
         if (config.businessHours) {
             document.getElementById('cfg-hr-start').value = config.businessHours.start || '';
@@ -234,6 +258,15 @@ async function saveConfig() {
             location: "📍 *Localização*\n\nEstamos na {storeName}!\n{locationLink}",
             defects: document.getElementById('cfg-msg-defects').value,
             checkout_support: document.getElementById('cfg-msg-checkout_support').value
+        },
+        ai: {
+            enabled: document.getElementById('cfg-ai-enabled').checked,
+            apiKey: document.getElementById('cfg-ai-apiKey').value,
+            prompt: document.getElementById('cfg-ai-prompt').value
+        },
+        telegram: {
+            token: document.getElementById('cfg-tg-token').value,
+            chatId: document.getElementById('cfg-tg-chatId').value
         },
         businessHours: {
             start: document.getElementById('cfg-hr-start').value,
@@ -338,6 +371,151 @@ async function clearLeads() {
             loadLeads();
         } catch(e) { alert('Erro ao limpar leads.'); }
     }
+}
+
+// ==========================================
+// KANBAN CRM
+// ==========================================
+async function loadKanban() {
+    try {
+        const res = await fetch('/api/leads');
+        const leads = await res.json();
+        const cols = {
+            'novo': document.getElementById('cards-novo'),
+            'atendimento': document.getElementById('cards-atendimento'),
+            'orcamento': document.getElementById('cards-orcamento'),
+            'finalizado': document.getElementById('cards-finalizado')
+        };
+        Object.values(cols).forEach(c => c.innerHTML = '');
+
+        leads.forEach((lead, index) => {
+            const status = lead.status || 'novo';
+            if (cols[status]) {
+                const div = document.createElement('div');
+                div.className = 'kanban-card';
+                div.draggable = true;
+                div.id = `lead-${index}`;
+                div.ondragstart = drag;
+                div.innerHTML = `
+                    <h4>${lead.name}</h4>
+                    <p>${lead.request.substring(0, 50)}...</p>
+                    <span class="category-badge">${lead.category}</span>
+                    ${status === 'finalizado' ? `<button onclick="generateOS(${index})" class="btn" style="padding: 5px; font-size: 10px; margin-top: 10px; background: #075e54; color: white;"><i class="fas fa-file-pdf"></i> OS</button>` : ''}
+                `;
+                cols[status].appendChild(div);
+            }
+        });
+    } catch(e) { console.error('Erro ao carregar Kanban', e); }
+}
+
+function allowDrop(ev) { ev.preventDefault(); }
+function drag(ev) { ev.dataTransfer.setData("leadId", ev.target.id); }
+async function drop(ev) {
+    ev.preventDefault();
+    const data = ev.dataTransfer.getData("leadId");
+    const targetCol = ev.target.closest('.kanban-column');
+    if (!targetCol) return;
+
+    const leadIndex = data.split('-')[1];
+    const newStatus = targetCol.id.replace('col-', '');
+    
+    try {
+        await fetch(`/api/leads/${leadIndex}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status: newStatus })
+        });
+        loadKanban();
+    } catch(e) { alert('Erro ao atualizar status.'); }
+}
+
+function generateOS(index) {
+    window.open(`/api/leads/${index}/pdf`, '_blank');
+}
+
+// ==========================================
+// CHAT CENTRAL
+// ==========================================
+function renderChatList() {
+    const list = document.getElementById('chat-list');
+    list.innerHTML = '';
+    const contacts = Object.keys(chatHistory);
+    if (contacts.length === 0) list.innerHTML = '<div style="padding: 20px; text-align: center; color: #888;">Nenhuma conversa ativa</div>';
+    
+    contacts.forEach(cid => {
+        const lastMsg = chatHistory[cid][chatHistory[cid].length - 1];
+        const pushname = chatHistory[cid].find(m => m.from !== 'me')?.pushname || cid.split('@')[0];
+        
+        const div = document.createElement('div');
+        div.className = `chat-item ${activeChat === cid ? 'active' : ''}`;
+        div.onclick = () => openChat(cid, pushname);
+        div.innerHTML = `
+            <h4>${pushname}</h4>
+            <p>${lastMsg.body}</p>
+        `;
+        list.appendChild(div);
+    });
+}
+
+function openChat(cid, name) {
+    activeChat = cid;
+    document.getElementById('active-chat-name').innerText = name;
+    renderMessages(cid);
+    renderChatList();
+}
+
+function renderMessages(cid) {
+    const box = document.getElementById('chat-messages');
+    box.innerHTML = '';
+    (chatHistory[cid] || []).forEach(m => {
+        const div = document.createElement('div');
+        div.className = `msg ${m.from === 'me' ? 'sent' : 'received'}`;
+        div.innerHTML = `
+            ${m.body}
+            <div class="time">${new Date(m.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</div>
+        `;
+        box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+}
+
+async function sendManualMessage() {
+    const input = document.getElementById('chat-input');
+    const msg = input.value.trim();
+    if (!msg || !activeChat) return;
+    
+    try {
+        const res = await fetch('/api/chat/send', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ to: activeChat, message: msg })
+        });
+        if (res.ok) input.value = '';
+    } catch(e) { alert('Erro ao enviar mensagem.'); }
+}
+
+// ==========================================
+// ANALYTICS (CHART.JS)
+// ==========================================
+async function loadAnalytics() {
+    try {
+        const res = await fetch('/api/analytics');
+        const data = await res.json();
+        
+        if (charts.cat) charts.cat.destroy();
+        charts.cat = new Chart(document.getElementById('chart-categories'), {
+            type: 'pie',
+            data: {
+                labels: Object.keys(data.byCategory),
+                datasets: [{
+                    label: 'Leads por Categ.',
+                    data: Object.values(data.byCategory),
+                    backgroundColor: ['#075e54', '#128c7e', '#25d366', '#34b7f1', '#ece5dd']
+                }]
+            },
+            options: { plugins: { title: { display: true, text: 'Distribuição de Serviços (Leads)' } } }
+        });
+    } catch(e) { console.error('Analytics error:', e); }
 }
 
 // Inicializa a tela com o JS

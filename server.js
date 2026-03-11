@@ -4,6 +4,7 @@ const { Server } = require("socket.io");
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
+const PDFDocument = require('pdfkit');
 const botController = require('./bot.js');
 
 const app = express();
@@ -98,7 +99,16 @@ function getDefaultConfig() {
         faq: [
             { keyword: "formatação", response: "Nossa formatação custa R$ 100,00 e inclui backup." },
             { keyword: "película", response: "Aplicamos película 3D a partir de R$ 30,00." }
-        ]
+        ],
+        ai: {
+            enabled: false,
+            apiKey: "",
+            prompt: "Você é um atendente simpático da loja {storeName}. Seu objetivo é tirar dúvidas sobre serviços de informática, celulares e notebooks."
+        },
+        telegram: {
+            token: "",
+            chatId: ""
+        }
     };
 }
 
@@ -142,6 +152,101 @@ app.delete('/api/leads', (req, res) => {
         res.json({ success: true });
     } catch(e) {
         res.status(500).json({ success: false, error: e.message });
+    }
+});
+
+// API: Atualizar Status do Lead (Kanban)
+app.patch('/api/leads/:index/status', (req, res) => {
+    const { index } = req.params;
+    const { status } = req.body;
+    try {
+        let leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8'));
+        if (leads[index]) {
+            leads[index].status = status;
+            fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2), 'utf8');
+            res.json({ success: true });
+        } else {
+            res.status(404).json({ success: false, message: "Lead não encontrado." });
+        }
+    } catch(e) {
+        res.status(500).json({ success: false, error: e.message });
+    }
+});
+
+// API: Gerar PDF de OS
+app.get('/api/leads/:index/pdf', (req, res) => {
+    const { index } = req.params;
+    try {
+        let leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8'));
+        const lead = leads[index];
+        if (!lead) return res.status(404).send("Lead não encontrado.");
+
+        const doc = new PDFDocument({ margin: 50 });
+        let filename = `OS_${lead.name.replace(/\s/g, '_')}.pdf`;
+        
+        res.setHeader('Content-disposition', `attachment; filename="${filename}"`);
+        res.setHeader('Content-type', 'application/pdf');
+
+        doc.pipe(res);
+
+        // Header
+        const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+        doc.fontSize(20).text(config.storeName || "Ordem de Serviço", { align: 'center' });
+        doc.moveDown();
+        doc.fontSize(12).text(`Data: ${lead.date}`, { align: 'right' });
+        doc.moveDown();
+
+        doc.fontSize(14).text("DADOS DO CLIENTE", { underline: true });
+        doc.moveDown(0.5);
+        doc.fontSize(12).text(`Nome: ${lead.name}`);
+        doc.text(`Telefone: ${lead.phone}`);
+        doc.text(`E-mail: ${lead.email}`);
+        doc.text(`Tipo: ${lead.type}`);
+        doc.moveDown();
+
+        doc.fontSize(14).text("DETALHES DO SERVIÇO", { underline: true });
+        doc.moveDown(0.5);
+        doc.fontSize(12).text(`Categoria: ${lead.category}`);
+        doc.text(`Pedido/Relato: ${lead.request}`);
+        doc.moveDown(2);
+
+        doc.fontSize(10).text("ASSINATURA DO CLIENTE", { align: 'center' });
+        doc.moveDown();
+        doc.text("__________________________________________", { align: 'center' });
+
+        doc.end();
+    } catch(e) {
+        res.status(500).send("Erro ao gerar PDF: " + e.message);
+    }
+});
+
+// API: Enviar Mensagem Manual (Chat)
+app.post('/api/chat/send', async (req, res) => {
+    const { to, message } = req.body;
+    try {
+        const success = await myBot.sendMessage(to, message);
+        res.json({ success });
+    } catch(e) {
+        res.status(500).json({ success: false, error: e.message });
+    }
+});
+
+// API: Analytics básico
+app.get('/api/analytics', (req, res) => {
+    if (!fs.existsSync(leadsPath)) return res.json({ total: 0, byCategory: {} });
+    try {
+        const leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8'));
+        const stats = {
+            total: leads.length,
+            byCategory: {},
+            last7Days: []
+        };
+        leads.forEach(l => {
+            stats.byCategory[l.category] = (stats.byCategory[l.category] || 0) + 1;
+        });
+        res.json(stats);
+    } catch(e) {
+        res.json({ total: 0 });
     }
 });
 
