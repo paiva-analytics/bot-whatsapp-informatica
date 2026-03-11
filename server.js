@@ -1,5 +1,17 @@
 // Inicializador de Emergência
 require('iconv-lite');
+
+// Polycill para Encoding 'ascii' (Fix para o erro do fontkit/pdfkit no PKG)
+if (typeof TextDecoder !== 'undefined') {
+    const OriginalTextDecoder = TextDecoder;
+    global.TextDecoder = class extends OriginalTextDecoder {
+        constructor(label, options) {
+            // Se pedir ascii, redirecionamos para uma codificação compatível suportada pelo node
+            if (label === 'ascii') label = 'windows-1252'; 
+            super(label, options);
+        }
+    };
+}
 const isPkg = typeof process.pkg !== 'undefined';
 const baseDir = isPkg ? require('path').dirname(process.execPath) : process.cwd();
 
@@ -24,7 +36,7 @@ const { Server } = require("socket.io");
 const path = require('path');
 const fs = require('fs');
 const multer = require('multer');
-const PDFDocument = require('pdfkit');
+// const PDFDocument = require('pdfkit'); // Carregamento sob demanda (Lazy Load) para evitar crash no boot
 const botController = require('./bot.js');
 
 const app = express();
@@ -200,6 +212,7 @@ app.get('/api/leads/:index/pdf', (req, res) => {
         const lead = leads[index];
         if (!lead) return res.status(404).send("Lead não encontrado.");
 
+        const PDFDocument = require('pdfkit'); // Carrega apenas ao gerar o PDF
         const doc = new PDFDocument({ margin: 50 });
         let filename = `OS_${lead.name.replace(/\s/g, '_')}.pdf`;
         
