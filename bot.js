@@ -3,7 +3,7 @@
  * Desenvolvedor original: Douglas Weslem da Silva Paiva
  */
 
-const { Client, LocalAuth } = require('whatsapp-web.js');
+const { Client, LocalAuth, MessageMedia } = require('whatsapp-web.js');
 const path = require('path');
 const fs = require('fs');
 
@@ -211,9 +211,58 @@ class WhatsAppBot {
                 const from = msg.from;
                 const body = msg.body.trim();
                 const bodyLow = body.toLowerCase();
-                
+                const contact = await msg.getContact();
+                const pushname = contact.pushname || contact.name || 'Cliente';
+                const config = getConfig();
+
+                // 1. CHECAGEM DE HORÁRIO DE FUNCIONAMENTO
+                if (config.businessHours) {
+                    const { start, end, active_days, closedMessage } = config.businessHours;
+                    if (start && end && closedMessage) {
+                        const currentDate = new Date();
+                        const currentDay = currentDate.getDay(); // 0(Dom) - 6(Sab)
+                        const timeNum = currentDate.getHours() * 60 + currentDate.getMinutes();
+                        
+                        // Converter active_days [1,2,3,4,5] que vem do painel
+                        const activeDaysArr = Array.isArray(active_days) ? active_days.map(Number) : [];
+                        
+                        let isClosed = !activeDaysArr.includes(currentDay);
+                        if (!isClosed) {
+                            const [sH, sM] = start.split(':').map(Number);
+                            const [eH, eM] = end.split(':').map(Number);
+                            const sNum = sH * 60 + sM;
+                            const eNum = eH * 60 + eM;
+                            
+                            if (sNum <= eNum) {
+                                if (timeNum < sNum || timeNum > eNum) isClosed = true;
+                            } else {
+                                // Madrugada (Ex: 18:00 as 08:00)
+                                if (timeNum < sNum && timeNum > eNum) isClosed = true;
+                            }
+                        }
+
+                        if (isClosed) {
+                            await client.sendMessage(from, formatMsg(closedMessage, { ...config, name: pushname }));
+                            return; // Não avança o bot
+                        }
+                    }
+                }
+
                 if (['menu', 'sair', 'cancelar', 'oi', 'olá', 'ola'].includes(bodyLow)) {
                     delete userStates[from];
+                }
+
+                // 2. CHECAGEM DE FAQ MODO AUTOMÁTICO ANTES DO MENU
+                if (!userStates[from] || userStates[from].stage === 'main_menu') {
+                    if (config.faq && Array.isArray(config.faq)) {
+                        const foundFaq = config.faq.find(f => f.keyword && bodyLow.includes(f.keyword.toLowerCase()));
+                        if (foundFaq) {
+                            const formatted = formatMsg(foundFaq.response, { ...config, name: pushname });
+                            await client.sendMessage(from, formatted);
+                            // Opcional: Mandar o menu depois ou não fazer nada para aguardar a pessoa interagir.
+                            return; 
+                        }
+                    }
                 }
 
                 if (!userStates[from]) {
@@ -223,18 +272,14 @@ class WhatsAppBot {
                 const state = userStates[from];
                 state.lastInteraction = Date.now();
 
-                const contact = await msg.getContact();
-                const pushname = contact.pushname || contact.name || 'Cliente';
-
-                await this.processMessage(from, body, bodyLow, pushname, state);
+                await this.processMessage(from, body, bodyLow, pushname, state, config);
             } catch (error) {
                 this.log(`Erro ao processar mensagem: ${error.message}`);
             }
         });
     }
 
-    async processMessage(from, body, bodyLow, pushname, state) {
-        const config = getConfig();
+    async processMessage(from, body, bodyLow, pushname, state, config) {
         const sendMsg = async (text, vars = {}) => {
             const formatted = formatMsg(text, { ...config, ...vars, name: pushname });
             await client.sendMessage(from, formatted);
@@ -245,6 +290,18 @@ class WhatsAppBot {
                 switch (body) {
                     case '1':
                         state.stage = 'sales_product_interest';
+                        
+                        // Envio de Arquivo do Catálogo
+                        const isPkg = typeof process.pkg !== 'undefined';
+                        const baseDir = isPkg ? path.dirname(process.execPath) : process.cwd();
+                        const catalogPath = path.join(baseDir, 'public', 'uploads', 'catalogo.pdf');
+                        if (fs.existsSync(catalogPath)) {
+                            try {
+                                const media = MessageMedia.fromFilePath(catalogPath);
+                                await client.sendMessage(from, media);
+                            } catch(e) { this.log(`Falha ao enviar catálogo: ${e.message}`); }
+                        }
+                        
                         await sendMsg(config.messages.sales);
                         break;
                     case '2':
@@ -259,7 +316,14 @@ class WhatsAppBot {
                         await sendMsg(config.messages.status);
                         break;
                     case '4':
-                        await sendMsg(config.messages.attendant);
+                        if (config.departments) {
+                            let text = config.departments.default_message || "Falar com atendente:\n";
+                            if (config.departments.sales) text += `\nVendas: wa.me/${config.departments.sales.replace(/\D/g, '')}`;
+                            if (config.departments.support) text += `\nSuporte: wa.me/${config.departments.support.replace(/\D/g, '')}`;
+                            await sendMsg(text);
+                        } else {
+                            await sendMsg(config.messages.attendant);
+                        }
                         break;
                     case '5':
                         await sendMsg(config.messages.location);
@@ -382,13 +446,25 @@ class WhatsAppBot {
                     const phoneRaw = from.split('@')[0];
                     state.phone = state.phone || phoneRaw;
                     
-                    if (state.type === 'venda') {
-                        await sendMsg(config.messages.checkout_sales, state);
-                        this.log(`Novo orçamento de venda: ${state.customerName} (${phoneRaw})`);
-                    } else {
-                        await sendMsg(config.messages.checkout_support, state);
-                        this.log(`Novo orçamento de suporte: ${state.customerName} (${phoneRaw})`);
+                    // Salvar Lead no BD Local
+                    const isPkgLead = typeof process.pkg !== 'undefined';
+                    const baseDirLead = isPkgLead ? path.dirname(process.execPath) : process.cwd();
+                    const leadsPath = path.join(baseDirLead, 'leads.json');
+                    let leads = [];
+                    if (fs.existsSync(leadsPath)) {
+                        try { leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8')); } catch(e){}
                     }
+                    leads.push({
+                        name: state.customerName,
+                        phone: state.phone,
+                        email: state.email,
+                        type: state.customerType,
+                        category: state.type === 'venda' ? 'Vendas' : 'Suporte',
+                        request: state.type === 'venda' ? state.product : `${state.device} ${state.brand || ''} ${state.model || ''} - ${state.defect}`,
+                        date: new Date().toLocaleString('pt-BR')
+                    });
+                    fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2), 'utf8');
+
                     delete userStates[from];
                 } else {
                     await sendMsg(`Digite 1 para Pessoa Física ou 2 para Pessoa Jurídica.`);

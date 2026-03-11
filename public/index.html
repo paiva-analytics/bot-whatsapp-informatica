@@ -15,9 +15,11 @@
         </div>
         <ul class="nav">
             <li class="active" onclick="switchTab('dashboard')"><i class="fas fa-home"></i> Painel Inicial</li>
+            <li onclick="switchTab('leads')"><i class="fas fa-users"></i> Gestão de Leads</li>
             <li onclick="switchTab('config-geral')"><i class="fas fa-cog"></i> Configs. Gerais</li>
             <li onclick="switchTab('config-mensagens')"><i class="fas fa-comment-dots"></i> Mensagens</li>
             <li onclick="switchTab('config-dispositivos')"><i class="fas fa-mobile-alt"></i> Equipamentos</li>
+            <li onclick="switchTab('config-avancada')"><i class="fas fa-sliders-h"></i> Avançado / Premium</li>
         </ul>
         <div class="footer-credits">
             Desenvolvido por<br>
@@ -56,6 +58,33 @@
                 <h2>Terminal de Logs</h2>
                 <div class="terminal" id="terminal-logs">
                     <div>[SISTEMA] Aguardando ação...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LEADS TAB -->
+        <div id="tab-leads" class="tab-content">
+            <div class="card">
+                <h2>Meus Leads (Orçamentos)</h2>
+                <div class="actions" style="margin-top: 0; text-align: right;">
+                    <button class="btn btn-primary" onclick="loadLeads()"><i class="fas fa-sync-alt"></i> Atualizar</button>
+                    <button class="btn btn-danger" onclick="clearLeads()"><i class="fas fa-trash"></i> Limpar Lista</button>
+                </div>
+                <div style="overflow-x: auto; margin-top: 15px;">
+                    <table style="width: 100%; border-collapse: collapse; text-align: left;" id="leads-table">
+                        <thead>
+                            <tr style="border-bottom: 2px solid #ddd;">
+                                <th style="padding: 10px;">Data</th>
+                                <th>Nome</th>
+                                <th>Contato</th>
+                                <th>Categoria</th>
+                                <th>Pedido</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-body">
+                            <!-- Leads dynamically injected here -->
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
@@ -169,6 +198,82 @@
                 </form>
                 <div class="actions">
                     <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONFIG: AVANÇADA TAB -->
+        <div id="tab-config-avancada" class="tab-content">
+            <div class="card">
+                <h2>Horário de Funcionamento</h2>
+                <form id="form-hours">
+                    <div style="display: flex; gap: 15px; margin-bottom: 10px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Hora de Abertura (HH:MM)</label>
+                            <input type="time" id="cfg-hr-start" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>Hora de Fechamento (HH:MM)</label>
+                            <input type="time" id="cfg-hr-end" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Dias de Funcionamento</label>
+                        <div style="display: flex; gap: 10px;">
+                            <label><input type="checkbox" class="cfg-hr-day" value="0"> Dom</label>
+                            <label><input type="checkbox" class="cfg-hr-day" value="1"> Seg</label>
+                            <label><input type="checkbox" class="cfg-hr-day" value="2"> Ter</label>
+                            <label><input type="checkbox" class="cfg-hr-day" value="3"> Qua</label>
+                            <label><input type="checkbox" class="cfg-hr-day" value="4"> Qui</label>
+                            <label><input type="checkbox" class="cfg-hr-day" value="5"> Sex</label>
+                            <label><input type="checkbox" class="cfg-hr-day" value="6"> Sáb</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Mensagem de "Estamos Fechados"</label>
+                        <textarea id="cfg-msg-closed" rows="3"></textarea>
+                    </div>
+                </form>
+
+                <h2>Departamentos (Transbordo Humano)</h2>
+                <form id="form-departments">
+                    <div style="display: flex; gap: 15px;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>WhatsApp Vendas (Ex: 61988887777)</label>
+                            <input type="text" id="cfg-dept-sales" placeholder="Deixe em branco p/ ocultar">
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>WhatsApp Suporte (Ex: 61988887777)</label>
+                            <input type="text" id="cfg-dept-support" placeholder="Deixe em branco p/ ocultar">
+                        </div>
+                    </div>
+                </form>
+
+                <h2>Base de Conhecimento (Respostas Instantâneas)</h2>
+                <p>O bot procura essas palavras-chave e responde automaticamente se encontrar na mensagem inicial do cliente.</p>
+                <div id="faq-container">
+                    <!-- Dynamic FAQs inserted here -->
+                </div>
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="addFaqRow('', '')"><i class="fas fa-plus"></i> Adicionar Regra FAQ</button>
+                </div>
+                
+                <h2 style="margin-top: 40px;">Envio de Arquivos (Logo e Catálogo)</h2>
+                <div style="display: flex; gap: 20px;">
+                    <div class="form-group" style="flex:1;">
+                        <label>Logo do Painel</label>
+                        <input type="file" id="upload-logo" accept="image/*">
+                        <button class="btn btn-primary" onclick="uploadFile('logo')" style="margin-top:10px;">Subir Logo</button>
+                    </div>
+                    <div class="form-group" style="flex:1;">
+                        <label>Catálogo de Vendas (PDF Automático no WhatsApp)</label>
+                        <input type="file" id="upload-catalog" accept="application/pdf">
+                        <button class="btn btn-primary" onclick="uploadFile('catalog')" style="margin-top:10px;">Subir Catálogo</button>
+                    </div>
+                </div>
+
+                <div class="actions" style="margin-top: 30px;">
+                    <button class="btn btn-success" style="width: 100%; font-size: 1.1em;" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Todas as Configurações Avançadas</button>
                 </div>
             </div>
         </div>
