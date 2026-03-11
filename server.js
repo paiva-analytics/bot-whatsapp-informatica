@@ -8,6 +8,21 @@ const PDFDocument = require('pdfkit');
 const botController = require('./bot.js');
 
 const app = express();
+
+// Captura erros fatais para evitar que o terminal só "pisque" e feche sem aviso
+process.on('uncaughtException', (err) => {
+    const errorMsg = `[${new Date().toLocaleString()}] CRASH CRÍTICO: ${err.message}\n${err.stack}\n\n`;
+    fs.appendFileSync(path.join(process.cwd(), 'error.log'), errorMsg);
+    console.error(errorMsg);
+    process.exit(1);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    const errorMsg = `[${new Date().toLocaleString()}] REJEIÇÃO NÃO TRATADA: ${reason}\n\n`;
+    fs.appendFileSync(path.join(process.cwd(), 'error.log'), errorMsg);
+    console.error(errorMsg);
+});
+
 const server = http.createServer(app);
 const io = new Server(server);
 
