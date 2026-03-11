@@ -1,6 +1,7 @@
 # 📱 Bot de WhatsApp - Tech 10 Informática & Assistência Técnica 🔧💻
 
 ![WhatsApp Bot](https://img.shields.io/badge/WhatsApp-Bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
+![Versão Baby](https://img.shields.io/badge/Versão-Baby-FF69B4?style=for-the-badge&logo=heart&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
