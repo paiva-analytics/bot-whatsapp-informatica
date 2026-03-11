@@ -41,11 +41,31 @@ app.post('/api/action', async (req, res) => {
 // API: Obter as Configurações
 app.get('/api/config', (req, res) => {
     if (fs.existsSync(configPath)) {
-        res.json(JSON.parse(fs.readFileSync(configPath, 'utf8')));
+        try {
+            res.json(JSON.parse(fs.readFileSync(configPath, 'utf8')));
+        } catch (e) {
+            res.json(getDefaultConfig());
+        }
     } else {
-        res.status(404).json({ error: 'Config file not found' });
+        res.json(getDefaultConfig());
     }
 });
+
+function getDefaultConfig() {
+    return {
+        storeName: "Sua Loja", locationLink: "https://maps.google.com",
+        menuOptions: { sales: "Vendas", services: "Serviços", status: "Status", attendant: "Falar com Atendente", location: "Onde estamos" },
+        devices: { "1": "Celular Android", "2": "iPhone", "3": "Tablet", "4": "Notebook", "5": "MacBook" },
+        messages: {
+            welcome: "Olá, seja bem-vindo(a) à {storeName}!",
+            sales: "Temos excelentes opções de compras.",
+            support: "Em que podemos ajudar com o seu aparelho?",
+            defects: "Descreva o defeito de forma breve.",
+            checkout_sales: "Obrigado, aguarde um vendedor.",
+            checkout_support: "Obrigado, aguarde um técnico."
+        }
+    };
+}
 
 // API: Salvar as Configurações
 app.post('/api/config', (req, res) => {
