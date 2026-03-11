@@ -1,0 +1,12 @@
+{
+  "pkg": {
+    "assets": [
+      "node_modules/whatsapp-web.js/**/*",
+      "node_modules/puppeteer-core/**/*"
+    ],
+    "targets": [
+      "node18-win-x64"
+    ],
+    "outputPath": "dist"
+  }
+}

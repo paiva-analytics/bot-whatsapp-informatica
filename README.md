@@ -28,6 +28,13 @@ Este é um bot de WhatsApp construído com Node.js e a biblioteca `whatsapp-web.
 
 4. **Conexão**: Um QR Code será exibido no seu terminal. Abra o WhatsApp no seu celular, vá em "Aparelhos Conectados" e escaneie o código.
 
+## 📦 Executando no Windows (.exe)
+
+Se desejar empacotar o projeto em um executável com duplo clique:
+1. Rode `npm run build:win` no terminal.
+2. Acesse a pasta `dist/` e execute o `bot-whatsapp-informatica.exe`.
+*(Certifique-se de que a máquina possui o Google Chrome instalado).*
+
 ## Funcionalidades do Bot
 
 O bot responde automaticamente a:

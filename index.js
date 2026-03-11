@@ -7,6 +7,35 @@
 
 const { Client, LocalAuth } = require('whatsapp-web.js');
 const qrcode = require('qrcode-terminal');
+const path = require('path');
+const fs = require('fs');
+const readline = require('readline');
+
+// Função para manter a janela aberta em caso de erro
+const pauseAndExit = (error) => {
+    if (error) console.error('\n--- ERRO CRÍTICO ---\n', error);
+    console.log('\nPressione qualquer tecla para sair...');
+    process.stdin.setRawMode(true);
+    process.stdin.resume();
+    process.stdin.on('data', process.exit.bind(process, 0));
+};
+
+// Captura erros não tratados
+process.on('uncaughtException', (err) => pauseAndExit(err));
+process.on('unhandledRejection', (reason) => pauseAndExit(reason));
+
+// Garante que a pasta de logs e sessões seja criada no mesmo diretório do executável
+const isPkg = typeof process.pkg !== 'undefined';
+const baseDir = isPkg ? path.dirname(process.execPath) : process.cwd();
+const authPath = path.join(baseDir, '.wwebjs_auth');
+
+if (!fs.existsSync(authPath)) {
+    try {
+        fs.mkdirSync(authPath, { recursive: true });
+    } catch (e) {
+        console.error('Erro ao criar pasta de autenticação:', e);
+    }
+}
 
 /**
  * --- CONFIGURAÇÕES E PATCHES ---
@@ -19,10 +48,42 @@ Channel.prototype._patch = function (data) {
     return data;
 };
 
+// Tenta encontrar o Chrome no Windows automaticamente
+const getWinChromePath = () => {
+    const paths = [
+        'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
+        'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+        path.join(process.env.LOCALAPPDATA || '', 'Google\\Chrome\\Application\\chrome.exe')
+    ];
+    for (const p of paths) {
+        if (fs.existsSync(p)) return p;
+    }
+    return undefined;
+};
+
+const chromePath = isPkg ? getWinChromePath() : (process.env.CHROME_PATH || undefined);
+
 const client = new Client({
-    authStrategy: new LocalAuth(),
+    authStrategy: new LocalAuth({
+        dataPath: authPath
+    }),
+    authTimeoutMs: 0,
+    qrMaxRetries: 0,
     puppeteer: {
-        args: ['--no-sandbox', '--disable-setuid-sandbox']
+        headless: true,
+        executablePath: chromePath,
+        args: [
+            '--no-sandbox',
+            '--disable-setuid-sandbox',
+            '--disable-extensions',
+            '--disable-dev-shm-usage',
+            '--disable-accelerated-2d-canvas',
+            '--disable-gpu',
+            '--no-first-run',
+            '--no-zygote',
+            '--single-process'
+        ],
+        protocolTimeout: 0
     }
 });
 
@@ -52,7 +113,7 @@ const DEFECTS_MENU = `🔧 *Qual o defeito do seu aparelho?*\n\n1. 📱 Tela Que
 const cleanExpiredStates = () => {
     const now = Date.now();
     for (const id in userStates) {
-        if (now - userStates[id].lastInteraction > STATE_TIMEOUT) {
+        if (userStates[id] && (now - userStates[id].lastInteraction > STATE_TIMEOUT)) {
             delete userStates[id];
         }
     }
@@ -69,8 +130,26 @@ const isValidEmail = (email) => {
  * --- EVENTOS DO CLIENTE ---
  */
 client.on('qr', (qr) => {
-    console.log('--- SCANEE O QR CODE ABAIXO PARA CONECTAR ---');
+    console.log('\n\n--- NOVO QR CODE ---');
+    console.log('[DEBUG] QR Code gerado. Aguardando scan...');
     qrcode.generate(qr, { small: true });
+    console.log('--- SCANEE AGORA ---\n\n');
+});
+
+client.on('loading_screen', (percent, message) => {
+    console.log(`[DEBUG] Carregando: ${percent}% - ${message}`);
+});
+
+client.on('authenticated', () => {
+    console.log('[DEBUG] Autenticado com sucesso!');
+});
+
+client.on('auth_failure', (msg) => {
+    console.error('[DEBUG] Falha na autenticação:', msg);
+});
+
+client.on('remote_session_saved', () => {
+    console.log('[DEBUG] Sessão salva com sucesso!');
 });
 
 client.on('ready', () => {
@@ -94,7 +173,7 @@ client.on('message', async (msg) => {
         
         // Comandos Universais
         if (['menu', 'sair', 'cancelar', 'oi', 'olá', 'ola'].includes(bodyLow)) {
-            userStates[from] = null;
+            delete userStates[from];
         }
 
         // Inicialização de Estado
@@ -137,8 +216,13 @@ client.on('message', async (msg) => {
                 break;
             case 'registration_name':
                 state.customerName = body;
+                state.stage = 'registration_phone';
+                await client.sendMessage(from, `Obrigado, *${state.customerName}*! Agora, qual o seu *WhatsApp* com DDD? (Ex: 61988887777)`);
+                break;
+            case 'registration_phone':
+                state.phone = body.replace(/\D/g, '');
                 state.stage = 'registration_email';
-                await client.sendMessage(from, `Obrigado, *${state.customerName}*! Agora, qual o seu *e-mail*?`);
+                await client.sendMessage(from, `Perfeito! Agora, qual o seu *e-mail*?`);
                 break;
             case 'registration_email':
                 if (isValidEmail(bodyLow)) {
@@ -231,7 +315,7 @@ async function handleIphoneModel(from, body, state) {
 
 async function handleIphoneVariation(from, body, state) {
     const variations = { '1': '', '2': 'Pro', '3': 'Pro Max', '4': 'Plus/Mini', '5': 'Outro' };
-    if (variations[body]) {
+    if (body in variations) {
         state.model = `${state.modelGen} ${variations[body]}`.trim();
         state.stage = 'tech_support_defect';
         await client.sendMessage(from, DEFECTS_MENU);
@@ -263,7 +347,7 @@ async function handleTechDefect(from, body, state) {
 
 async function goToRegistration(from) {
     userStates[from].stage = 'registration_name';
-    await client.sendMessage(from, `Para finalizar seu cadastro, qual seu *nome completo*?`);
+    await client.sendMessage(from, `Para finalizar seu cadastro, preciso de alguns dados.\n\nQual seu *nome completo*?`);
 }
 
 async function handleRegistrationType(from, body, state) {
@@ -278,7 +362,7 @@ async function handleRegistrationType(from, body, state) {
                       `👤 *Cliente:* ${state.customerName}\n` +
                       `📧 *Email:* ${state.email}\n` +
                       `📄 *Tipo:* ${state.customerType}\n` +
-                      `📞 *WhatsApp:* ${phone}\n` +
+                      `📞 *WhatsApp:* ${state.phone || phone}\n` +
                       `--------------------------\n` +
                       `🛍️ *Produto:* ${state.product}\n\n` +
                       `Perfeito! Seus dados foram cadastrados. Um vendedor da *Tech 10 informatica* consultará o estoque e entrará em contato em breve! 🤝`;
@@ -287,7 +371,7 @@ async function handleRegistrationType(from, body, state) {
                       `👤 *Cliente:* ${state.customerName}\n` +
                       `📧 *Email:* ${state.email}\n` +
                       `📄 *Tipo:* ${state.customerType}\n` +
-                      `📞 *WhatsApp:* ${phone}\n` +
+                      `📞 *WhatsApp:* ${state.phone || phone}\n` +
                       `--------------------------\n` +
                       `📱 *Aparelho:* ${state.device} ${state.brand} ${state.model || ''}\n` +
                       `🛠️ *Defeito:* ${state.defect}\n\n` +
@@ -302,4 +386,12 @@ async function handleRegistrationType(from, body, state) {
     }
 }
 
-client.initialize();
+try {
+    console.log('[DEBUG] Iniciando cliente WhatsApp...');
+    client.initialize().catch(err => {
+        console.error('[ERRO] Falha ao inicializar:', err);
+        pauseAndExit(err);
+    });
+} catch (e) {
+    pauseAndExit(e);
+}
