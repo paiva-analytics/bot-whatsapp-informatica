@@ -1,3 +1,22 @@
+// Inicializador de Emergência
+const isPkg = typeof process.pkg !== 'undefined';
+const baseDir = isPkg ? require('path').dirname(process.execPath) : process.cwd();
+
+process.on('uncaughtException', (err) => {
+    const errorMsg = `[${new Date().toLocaleString()}] CRASH CRÍTICO: ${err.message}\n${err.stack}\n\n`;
+    try { require('fs').appendFileSync(require('path').join(baseDir, 'error.log'), errorMsg); } catch(e) {}
+    console.error(errorMsg);
+    console.log('\n[!] O programa encontrou um erro fatal e será fechado em 30 segundos...');
+    setTimeout(() => process.exit(1), 30000);
+});
+
+process.on('unhandledRejection', (reason, promise) => {
+    const errorMsg = `[${new Date().toLocaleString()}] REJEIÇÃO NÃO TRATADA: ${reason}\n\n`;
+    try { require('fs').appendFileSync(require('path').join(baseDir, 'error.log'), errorMsg); } catch(e) {}
+    console.error(errorMsg);
+});
+
+// Dependências
 const express = require('express');
 const http = require('http');
 const { Server } = require("socket.io");
@@ -9,28 +28,12 @@ const botController = require('./bot.js');
 
 const app = express();
 
-// Captura erros fatais para evitar que o terminal só "pisque" e feche sem aviso
-process.on('uncaughtException', (err) => {
-    const errorMsg = `[${new Date().toLocaleString()}] CRASH CRÍTICO: ${err.message}\n${err.stack}\n\n`;
-    fs.appendFileSync(path.join(process.cwd(), 'error.log'), errorMsg);
-    console.error(errorMsg);
-    process.exit(1);
-});
-
-process.on('unhandledRejection', (reason, promise) => {
-    const errorMsg = `[${new Date().toLocaleString()}] REJEIÇÃO NÃO TRATADA: ${reason}\n\n`;
-    fs.appendFileSync(path.join(process.cwd(), 'error.log'), errorMsg);
-    console.error(errorMsg);
-});
-
 const server = http.createServer(app);
 const io = new Server(server);
 
 // Instancia o controlador do bot passando o web socket para enviar os logs da UI
 const myBot = new botController(io);
 
-const isPkg = typeof process.pkg !== 'undefined';
-const baseDir = isPkg ? path.dirname(process.execPath) : process.cwd();
 const configPath = path.join(baseDir, 'config.json');
 const leadsPath = path.join(baseDir, 'leads.json');
 
