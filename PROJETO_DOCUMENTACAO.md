@@ -65,29 +65,44 @@ Se você precisar enviar o bot para rodar em uma máquina Windows na loja físic
 ---
 
 ## ⚙️ Inicialização Automática (PM2)
-Para garantir que o bot esteja online 24h e inicie sozinho junto com o computador, utilize o **PM2**:
+Para garantir que o bot esteja online 24h e inicie sozinho junto com o computador, utilize o **PM2**.
 
-1. **Instalação Global:**
+### 🐧 No Linux (Servidor/VPS)
+1. **Instalar:** `sudo npm install -g pm2`
+2. **Rodar:** `pm2 start index.js --name "bot-informatica"`
+3. **Salvar:** `pm2 startup` e `pm2 save`
+
+### 🪟 No Windows (PC Local/Loja)
+O PM2 no Windows precisa de um passo extra para virar um serviço de sistema:
+
+1. **Instalar Node.js e PM2:**
    ```bash
-   sudo npm install -g pm2
+   npm install -g pm2
    ```
-
-2. **Iniciar o Sistema:**
+2. **Configurar como serviço (Windows):**
+   Instale o módulo auxiliar:
    ```bash
-   cd "/home/douglas-paiva/Documentos/Projeto bot whatsapp"
+   npm install -g pm2-windows-service
+   ```
+   Execute para configurar o serviço (rode como Administrador):
+   ```bash
+   pm2-service-install -n "BotWhatsApp"
+   ```
+3. **Iniciar o Bot:**
+   Navegue até a pasta do projeto e use o comando abaixo (aponta para o script original):
+   ```bash
    pm2 start index.js --name "bot-informatica"
    ```
-
-3. **Configurar Auto-start:**
+4. **Persistência:**
+   Após o bot aparecer como `online` no status, salve a lista:
    ```bash
-   pm2 startup
-   # Execute a linha (sudo env PATH...) que o comando acima gerar.
    pm2 save
    ```
 
-4. **Gerenciamento:**
-   - `pm2 status`: Verifica se o bot está online.
-   - `pm2 logs bot-informatica`: Visualiza as mensagens.
+### 📊 Gerenciamento Comum
+- `pm2 status`: Verifica se o bot está rodando.
+- `pm2 logs bot-informatica`: Veja o que o bot está fazendo (incluindo o QR Code se precisar).
+- `pm2 restart bot-informatica`: Reinicia o bot.
 
 ---
 
