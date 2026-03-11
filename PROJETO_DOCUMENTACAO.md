@@ -29,6 +29,11 @@ Automatizar o primeiro contato com clientes, coletar dados qualificados para ven
 - **Atendimento Multi-Setor**: Vendas, Suporte Técnico, Status e Localização.
 - **Fluxo Avançado Apple**: Sistema que identifica Geração e Variação de modelos iPhone.
 - **Cadastro Unificado**: Coleta automática de Nome, E-mail (com validação) e tipo de Pessoa (PF/PJ).
+- **Inteligência Artificial (IA)**: Integração com Google Gemini para respostas humanas e inteligentes.
+- **Gestão Kanban**: Quadro visual para organizar leads entre Novo, Atendimento e Finalizado.
+- **Emissão de OS**: Geração automática de Ordens de Serviço profissionais em PDF.
+- **Central de Chat**: Interface para ler e responder mensagens diretamente pelo computador.
+- **Analytics & Graficos**: Dashboards de volume de serviços e categorias.
 - **Gestão de Sessão**: Limpeza automática de conversas inativas para melhor performance.
 
 ---

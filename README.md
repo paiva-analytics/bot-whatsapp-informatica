@@ -2,6 +2,7 @@
 
 ![WhatsApp Bot](https://img.shields.io/badge/WhatsApp-Bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
 ![Versão Baby](https://img.shields.io/badge/Versão-Baby-FF69B4?style=for-the-badge&logo=heart&logoColor=white)
+![Versão Enterprise](https://img.shields.io/badge/Versão-Enterprise-FFD700?style=for-the-badge&logo=crown&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 
@@ -20,13 +21,20 @@ Sistema de atendimento automatizado desenvolvido sob medida para otimizar proces
 - **Fluxo Avançado Apple**: Identificação inteligente de geração e variações de iPhone (Pro, Max, Mini, etc).
 - **Cadastro Unificado**: Coleta automática de Nome, E-mail (com validação) e tipo de Pessoa (PF/PJ).
 - **Máquina de Estados**: Diálogos fluídos e resistentes a erros, garantindo que o bot nunca "se perca".
+- **Cérebro de IA (Google Gemini)**: Inteligência Artificial para responder dúvidas naturais dos clientes (Versão Enterprise).
+- **Kanban CRM**: Gestão visual de leads e serviços via arrastar e soltar (Versão Enterprise).
+- **Gerador de OS em PDF**: Emissão de Ordens de Serviço profissionais com um clique (Versão Enterprise).
+- **Central de Chat & Analytics**: Responda mensagens pelo painel e acompanhe gráficos de desempenho (Versão Enterprise).
+- **Notificações Telegram**: Alertas instantâneos no celular para novos leads (Versão Enterprise).
 - **Modo Executável**: Versão empacotada para rodar no Windows com apenas 2 cliques.
 
 ---
 
 ## 📦 Como Usar (Versão Windows)
 Para rodar rapidamente na loja física:
-1. Baixe o arquivo **`BotWhatsApp_Windows.zip`** deste repositório.
+1. Baixe a versão desejada deste repositório:
+   - **`BotWhatsApp_Windows.zip`** (Versão Baby/Base)
+   - **`BotWhatsApp_Enterprise_v6.zip`** (Versão Completa com IA e Kanban)
 2. Descompacte em uma pasta.
 3. Certifique-se de ter o **Google Chrome** instalado.
 4. Execute o arquivo `bot-whatsapp-informatica.exe`.
