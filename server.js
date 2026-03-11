@@ -33,6 +33,9 @@ app.post('/api/action', async (req, res) => {
     } else if (action === 'stop') {
         await myBot.stop();
         res.json({ success: true, message: 'Bot parado.' });
+    } else if (action === 'reset') {
+        const resetSuccess = await myBot.reset();
+        res.json({ success: resetSuccess, message: resetSuccess ? 'Sessão limpa!' : 'Falha ao limpar.' });
     } else {
         res.status(400).json({ success: false, message: 'Ação inválida.' });
     }

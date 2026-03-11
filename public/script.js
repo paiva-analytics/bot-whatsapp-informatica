@@ -64,6 +64,12 @@ async function toggleBot(action) {
     } catch(e) { alert('Erro de comunicação com o servidor.'); }
 }
 
+async function confirmReset() {
+    if (confirm("⚠️ ATENÇÃO: Isso irá desconectar o WhatsApp e apagar a sessão salva. Você terá que ler o QR Code novamente.\n\nDeseja continuar?")) {
+        toggleBot('reset');
+    }
+}
+
 // ==========================================
 // TERMINAL LOGS
 // ==========================================

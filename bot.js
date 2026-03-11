@@ -93,41 +93,65 @@ class WhatsAppBot {
         const baseDir = isPkg ? path.dirname(process.execPath) : process.cwd();
         const authPath = path.join(baseDir, '.wwebjs_auth');
 
-        if (!fs.existsSync(authPath)) {
-            try {
+        // Garante que a pasta existe ou tenta limpar se erro persistir
+        try {
+            if (!fs.existsSync(authPath)) {
                 fs.mkdirSync(authPath, { recursive: true });
-            } catch (e) {
-                this.log(`Erro ao criar pasta de autenticação: ${e.message}`);
             }
+        } catch (e) {
+            this.log(`Erro de permissão na pasta de autenticação: ${e.message}`);
         }
 
         const chromePath = isPkg ? getWinChromePath() : (process.env.CHROME_PATH || undefined);
 
-        client = new Client({
-            authStrategy: new LocalAuth({ dataPath: authPath }),
-            authTimeoutMs: 0,
-            qrMaxRetries: 0,
-            puppeteer: {
-                headless: true,
-                executablePath: chromePath,
-                args: [
-                    '--no-sandbox', '--disable-setuid-sandbox', '--disable-extensions',
-                    '--disable-dev-shm-usage', '--disable-accelerated-2d-canvas',
-                    '--disable-gpu', '--no-first-run', '--no-zygote', '--single-process'
-                ],
-                protocolTimeout: 0
-            }
-        });
-
-        this.registerEvents();
-        
         try {
+            client = new Client({
+                authStrategy: new LocalAuth({ dataPath: authPath }),
+                authTimeoutMs: 0,
+                qrMaxRetries: 0,
+                puppeteer: {
+                    headless: true,
+                    executablePath: chromePath,
+                    args: [
+                        '--no-sandbox', '--disable-setuid-sandbox', '--disable-extensions',
+                        '--disable-dev-shm-usage', '--disable-accelerated-2d-canvas',
+                        '--disable-gpu', '--no-first-run', '--no-zygote', '--single-process'
+                    ],
+                    protocolTimeout: 0
+                }
+            });
+
+            this.registerEvents();
             await client.initialize();
         } catch(err) {
-            this.log(`Falha crítica ao inicializar: ${err.message}`);
+            const errorMsg = err.message || 'Erro desconhecido';
+            this.log(`FALHA CRÍTICA: ${errorMsg}`);
+            this.log('DICA: Se o erro persistir, use o botão "LIMPAR SESSÃO" no painel.');
             this.setStatus('error');
             client = null;
         }
+    }
+
+    async reset() {
+        this.log('Solicitado reset total da sessão...');
+        await this.stop();
+        
+        const isPkg = typeof process.pkg !== 'undefined';
+        const baseDir = isPkg ? path.dirname(process.execPath) : process.cwd();
+        const authPath = path.join(baseDir, '.wwebjs_auth');
+
+        if (fs.existsSync(authPath)) {
+            try {
+                this.log('Limpando pasta de autenticação .wwebjs_auth...');
+                fs.rmSync(authPath, { recursive: true, force: true });
+                this.log('Sessão limpa com sucesso!');
+                return true;
+            } catch (e) {
+                this.log(`Erro ao deletar pasta: ${e.message}. Tente fechar o programa e deletar a pasta .wwebjs_auth manualmente.`);
+                return false;
+            }
+        }
+        return true;
     }
 
     async stop() {
