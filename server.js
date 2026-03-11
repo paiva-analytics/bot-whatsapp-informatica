@@ -1,4 +1,5 @@
 // Inicializador de Emergência
+require('iconv-lite');
 const isPkg = typeof process.pkg !== 'undefined';
 const baseDir = isPkg ? require('path').dirname(process.execPath) : process.cwd();
 
