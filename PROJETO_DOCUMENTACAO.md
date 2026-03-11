@@ -64,8 +64,9 @@ Se você precisar enviar o bot para rodar em uma máquina Windows na loja físic
    npm run build:win
    ```
 2. O arquivo gerado será `bot-whatsapp-informatica.exe` dentro da pasta `dist/`.
-3. Você pode enviar a pasta `dist` (ou gerar um `.zip` do conteúdo dela com as instruções `LEIA-ME.txt`) para o computador Desktop. O único requisito da máquina cliente é **já ter o Google Chrome instalado**.
-4. Basta dar um duplo clique no `.exe` para rodar.
+3. Você pode enviar a pasta `dist` (contendo o `.exe`, `config.json` e `public/`) para o cliente. 
+4. **IMPORTANTE:** Para a versão Enterprise, o usuário deve configurar sua **Gemini API Key** e o **Telegram Token** diretamente na aba "Avançado" do Painel de Controle para ativar os recursos de IA e notificações.
+5. Basta dar um duplo clique no `.exe` para rodar. O navegador abrirá automaticamente o Painel de Controle.
 
 ---
 
