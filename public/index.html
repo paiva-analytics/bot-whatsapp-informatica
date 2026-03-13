@@ -149,219 +149,317 @@
 
         <!-- CONFIG: GERAL TAB -->
         <div id="tab-config-geral" class="tab-content">
-            <div class="card">
-                <h2>Informações da Loja</h2>
-                <form id="form-geral">
-                    <div class="form-group">
-                        <label>Nome da Loja</label>
-                        <input type="text" id="cfg-storeName" required>
+            <div class="config-grid">
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-store"></i>
+                        <div>
+                            <h3>Informações da Loja</h3>
+                            <p>Nome e localização exibidos no painel e nas mensagens do bot.</p>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label>Link de Localização (Google Maps)</label>
-                        <input type="url" id="cfg-locationLink" required>
-                    </div>
-                </form>
-
-                <h2>Opções do Menu Principal</h2>
-                <form id="form-menuOptions">
-                    <div class="form-group">
-                        <label>Opção 1: Vendas</label>
-                        <input type="text" id="cfg-menu-sales">
-                    </div>
-                    <div class="form-group">
-                        <label>Opção 2: Serviços</label>
-                        <input type="text" id="cfg-menu-services">
-                    </div>
-                    <div class="form-group">
-                        <label>Opção 3: Status</label>
-                        <input type="text" id="cfg-menu-status">
-                    </div>
-                    <div class="form-group">
-                        <label>Opção 4: Atendente</label>
-                        <input type="text" id="cfg-menu-attendant">
-                    </div>
-                    <div class="form-group">
-                        <label>Opção 5: Localização</label>
-                        <input type="text" id="cfg-menu-location">
-                    </div>
-                </form>
-                <div class="actions">
-                    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                    <form id="form-geral">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label>Nome da Loja</label>
+                                <input type="text" id="cfg-storeName" placeholder="Ex: Tech 10 Informática">
+                            </div>
+                            <div class="form-group">
+                                <label>Link do Google Maps</label>
+                                <input type="url" id="cfg-locationLink" placeholder="https://maps.google.com/...">
+                            </div>
+                        </div>
+                    </form>
                 </div>
+
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-list-ol"></i>
+                        <div>
+                            <h3>Opções do Menu Principal</h3>
+                            <p>Textos exibidos nas 5 opções do menu que o cliente vê no WhatsApp.</p>
+                        </div>
+                    </div>
+                    <form id="form-menuOptions">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label><span class="badge-option">1</span> Opção de Vendas</label>
+                                <input type="text" id="cfg-menu-sales" placeholder="Ex: Vendas/Produtos">
+                            </div>
+                            <div class="form-group">
+                                <label><span class="badge-option">2</span> Opção de Serviços</label>
+                                <input type="text" id="cfg-menu-services" placeholder="Ex: Assistência Técnica">
+                            </div>
+                            <div class="form-group">
+                                <label><span class="badge-option">3</span> Opção de Status</label>
+                                <input type="text" id="cfg-menu-status" placeholder="Ex: Consultar Status">
+                            </div>
+                            <div class="form-group">
+                                <label><span class="badge-option">4</span> Opção de Atendente</label>
+                                <input type="text" id="cfg-menu-attendant" placeholder="Ex: Falar com Atendente">
+                            </div>
+                            <div class="form-group">
+                                <label><span class="badge-option">5</span> Opção de Localização</label>
+                                <input type="text" id="cfg-menu-location" placeholder="Ex: Onde estamos">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações Gerais</button>
             </div>
         </div>
 
         <!-- CONFIG: MENSAGENS TAB -->
         <div id="tab-config-mensagens" class="tab-content">
-            <div class="card">
-                <h2>Textos de Resposta</h2>
-                <p>Variáveis permitidas: {storeName}, {name}, etc. (Mantenha-as envoltas nas chaves)</p>
-                <form id="form-messages">
-                    <div class="form-group">
-                        <label>Mensagem de Boas-Vindas</label>
-                        <textarea id="cfg-msg-welcome" rows="6"></textarea>
+            <div class="card config-section" style="margin-bottom: 20px;">
+                <div class="config-tip"><i class="fas fa-info-circle"></i> Use variáveis entre chaves: <code>{storeName}</code>, <code>{name}</code>, <code>{sales}</code>, <code>{device}</code>, <code>{defect}</code>, etc.</div>
+            </div>
+
+            <div class="config-grid">
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-hand-wave"></i>
+                        <div><h3>Boas-Vindas</h3><p>Primeira mensagem que o cliente recebe.</p></div>
                     </div>
                     <div class="form-group">
-                        <label>Resposta p/ Vendas</label>
-                        <textarea id="cfg-msg-sales" rows="3"></textarea>
+                        <textarea id="cfg-msg-welcome" rows="7" placeholder="Olá *{name}*! Bem-vindo..."></textarea>
                     </div>
-                    <div class="form-group">
-                        <label>Resposta p/ Suporte</label>
-                        <textarea id="cfg-msg-support" rows="5"></textarea>
-                    </div>
-                     <div class="form-group">
-                        <label>Resposta p/ Menu Defeitos</label>
-                        <textarea id="cfg-msg-defects" rows="5"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Finalização de Cadastro (Vendas)</label>
-                        <textarea id="cfg-msg-checkout_sales" rows="5"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label>Finalização de Cadastro (Suporte)</label>
-                        <textarea id="cfg-msg-checkout_support" rows="5"></textarea>
-                    </div>
-                </form>
-                <div class="actions">
-                    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
                 </div>
+
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-shopping-cart"></i>
+                        <div><h3>Fluxo de Vendas</h3><p>Mensagem ao cliente que escolheu a opção de vendas.</p></div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="cfg-msg-sales" rows="7" placeholder="Qual produto você está procurando?"></textarea>
+                    </div>
+                </div>
+
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-tools"></i>
+                        <div><h3>Fluxo de Suporte</h3><p>Menu de escolha de equipamento para suporte técnico.</p></div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="cfg-msg-support" rows="7" placeholder="Qual equipamento precisa de reparo?"></textarea>
+                    </div>
+                </div>
+
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-wrench"></i>
+                        <div><h3>Menu de Defeitos</h3><p>Opções de defeito exibidas ao cliente no suporte.</p></div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="cfg-msg-defects" rows="7" placeholder="Qual o defeito? 1. Tela..."></textarea>
+                    </div>
+                </div>
+
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-check-circle"></i>
+                        <div><h3>Finalização — Vendas</h3><p>Mensagem de encerramento para quem abriu um orçamento de produto.</p></div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="cfg-msg-checkout_sales" rows="7" placeholder="✅ Cadastro realizado! Um vendedor..."></textarea>
+                    </div>
+                </div>
+
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-check-double"></i>
+                        <div><h3>Finalização — Suporte</h3><p>Mensagem de encerramento para quem abriu um chamado técnico.</p></div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="cfg-msg-checkout_support" rows="7" placeholder="✅ Cadastro realizado! Um técnico..."></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Mensagens</button>
             </div>
         </div>
 
         <!-- CONFIG: DISPOSITIVOS TAB -->
         <div id="tab-config-dispositivos" class="tab-content">
-            <div class="card">
-                <h2>Equipamentos Atendidos</h2>
+            <div class="card config-section">
+                <div class="config-section-header">
+                    <i class="fas fa-mobile-alt"></i>
+                    <div>
+                        <h3>Equipamentos Atendidos</h3>
+                        <p>Esses nomes aparecem no menu de escolha de dispositivo durante o atendimento de suporte técnico.</p>
+                    </div>
+                </div>
                 <form id="form-devices">
-                    <div class="form-group">
-                        <label>Equipamento 1</label>
-                        <input type="text" id="cfg-dev-1">
-                    </div>
-                    <div class="form-group">
-                        <label>Equipamento 2</label>
-                        <input type="text" id="cfg-dev-2">
-                    </div>
-                    <div class="form-group">
-                        <label>Equipamento 3</label>
-                        <input type="text" id="cfg-dev-3">
-                    </div>
-                    <div class="form-group">
-                        <label>Equipamento 4</label>
-                        <input type="text" id="cfg-dev-4">
-                    </div>
-                    <div class="form-group">
-                        <label>Equipamento 5</label>
-                        <input type="text" id="cfg-dev-5">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label><span class="badge-option">1</span> Equipamento</label>
+                            <input type="text" id="cfg-dev-1" placeholder="Ex: Celular Android">
+                        </div>
+                        <div class="form-group">
+                            <label><span class="badge-option">2</span> Equipamento</label>
+                            <input type="text" id="cfg-dev-2" placeholder="Ex: iPhone">
+                        </div>
+                        <div class="form-group">
+                            <label><span class="badge-option">3</span> Equipamento</label>
+                            <input type="text" id="cfg-dev-3" placeholder="Ex: Tablet">
+                        </div>
+                        <div class="form-group">
+                            <label><span class="badge-option">4</span> Equipamento</label>
+                            <input type="text" id="cfg-dev-4" placeholder="Ex: Notebook">
+                        </div>
+                        <div class="form-group">
+                            <label><span class="badge-option">5</span> Equipamento</label>
+                            <input type="text" id="cfg-dev-5" placeholder="Ex: MacBook">
+                        </div>
                     </div>
                 </form>
                 <div class="actions">
-                    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Configurações</button>
+                    <button class="btn btn-primary" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Equipamentos</button>
                 </div>
             </div>
         </div>
 
         <!-- CONFIG: AVANÇADA TAB -->
         <div id="tab-config-avancada" class="tab-content">
-            <div class="card">
-                <h2>Horário de Funcionamento</h2>
-                <form id="form-hours">
-                    <div style="display: flex; gap: 15px; margin-bottom: 10px;">
-                        <div class="form-group" style="flex: 1;">
-                            <label>Hora de Abertura (HH:MM)</label>
-                            <input type="time" id="cfg-hr-start" required>
-                        </div>
-                        <div class="form-group" style="flex: 1;">
-                            <label>Hora de Fechamento (HH:MM)</label>
-                            <input type="time" id="cfg-hr-end" required>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Dias de Funcionamento</label>
-                        <div style="display: flex; gap: 10px;">
-                            <label><input type="checkbox" class="cfg-hr-day" value="0"> Dom</label>
-                            <label><input type="checkbox" class="cfg-hr-day" value="1"> Seg</label>
-                            <label><input type="checkbox" class="cfg-hr-day" value="2"> Ter</label>
-                            <label><input type="checkbox" class="cfg-hr-day" value="3"> Qua</label>
-                            <label><input type="checkbox" class="cfg-hr-day" value="4"> Qui</label>
-                            <label><input type="checkbox" class="cfg-hr-day" value="5"> Sex</label>
-                            <label><input type="checkbox" class="cfg-hr-day" value="6"> Sáb</label>
-                        </div>
-                    </div>
-                    <div class="form-group">
-                        <label>Mensagem de "Estamos Fechados"</label>
-                        <textarea id="cfg-msg-closed" rows="3"></textarea>
-                    </div>
-                </form>
+            <div class="config-grid">
 
-                <h2>Departamentos (Transbordo Humano)</h2>
-                <form id="form-departments">
-                    <div style="display: flex; gap: 15px;">
-                        <div class="form-group" style="flex: 1;">
-                            <label>WhatsApp Vendas (Ex: 61988887777)</label>
-                            <input type="text" id="cfg-dept-sales" placeholder="Deixe em branco p/ ocultar">
-                        </div>
-                        <div class="form-group" style="flex: 1;">
-                            <label>WhatsApp Suporte (Ex: 61988887777)</label>
-                            <input type="text" id="cfg-dept-support" placeholder="Deixe em branco p/ ocultar">
-                        </div>
+                <!-- Horário -->
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-clock"></i>
+                        <div><h3>Horário de Funcionamento</h3><p>Fora deste horário, o bot responde com a mensagem de "Estamos Fechados".</p></div>
                     </div>
-                </form>
-
-                <h2>Base de Conhecimento (Respostas Instantâneas)</h2>
-                <p>O bot procura essas palavras-chave e responde automaticamente se encontrar na mensagem inicial do cliente.</p>
-                <div id="faq-container">
-                    <!-- Dynamic FAQs inserted here -->
-                </div>
-                <div class="actions">
-                    <button class="btn btn-primary" onclick="addFaqRow('', '')"><i class="fas fa-plus"></i> Adicionar Regra FAQ</button>
+                    <form id="form-hours">
+                        <div class="form-row-2">
+                            <div class="form-group">
+                                <label>Hora de Abertura</label>
+                                <input type="time" id="cfg-hr-start">
+                            </div>
+                            <div class="form-group">
+                                <label>Hora de Fechamento</label>
+                                <input type="time" id="cfg-hr-end">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Dias Ativos</label>
+                            <div class="day-selector">
+                                <label class="day-btn"><input type="checkbox" class="cfg-hr-day" value="0"><span>Dom</span></label>
+                                <label class="day-btn"><input type="checkbox" class="cfg-hr-day" value="1"><span>Seg</span></label>
+                                <label class="day-btn"><input type="checkbox" class="cfg-hr-day" value="2"><span>Ter</span></label>
+                                <label class="day-btn"><input type="checkbox" class="cfg-hr-day" value="3"><span>Qua</span></label>
+                                <label class="day-btn"><input type="checkbox" class="cfg-hr-day" value="4"><span>Qui</span></label>
+                                <label class="day-btn"><input type="checkbox" class="cfg-hr-day" value="5"><span>Sex</span></label>
+                                <label class="day-btn"><input type="checkbox" class="cfg-hr-day" value="6"><span>Sáb</span></label>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Mensagem de "Estamos Fechados"</label>
+                            <textarea id="cfg-msg-closed" rows="3" placeholder="Olá! No momento estamos fechados..."></textarea>
+                        </div>
+                    </form>
                 </div>
 
-                <h2 style="margin-top: 40px;">Cérebro de Inteligência Artificial (Gemini)</h2>
-                <form id="form-ai">
-                    <div class="form-group">
-                        <label><input type="checkbox" id="cfg-ai-enabled"> Ativar Inteligência Artificial (Fallback)</label>
+                <!-- Departamentos -->
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-random"></i>
+                        <div><h3>Transbordo para Humano</h3><p>Números que o bot envia quando o cliente escolhe falar com um atendente.</p></div>
                     </div>
-                    <div class="form-group">
-                        <label>Google API Key (Gemini)</label>
-                        <input type="password" id="cfg-ai-apiKey" placeholder="Cole sua chave aqui">
-                    </div>
-                    <div class="form-group">
-                        <label>Prompt de Personalidade do Robô</label>
-                        <textarea id="cfg-ai-prompt" rows="4"></textarea>
-                    </div>
-                </form>
+                    <form id="form-departments">
+                        <div class="form-group">
+                            <label>WhatsApp — Setor de Vendas</label>
+                            <input type="text" id="cfg-dept-sales" placeholder="Ex: 61988887777 (deixe vazio para ocultar)">
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp — Setor de Suporte</label>
+                            <input type="text" id="cfg-dept-support" placeholder="Ex: 61988887778 (deixe vazio para ocultar)">
+                        </div>
+                    </form>
+                </div>
 
-                <h2>Notificações de Alerta (Telegram)</h2>
-                <form id="form-telegram">
-                    <div style="display: flex; gap: 15px;">
-                        <div class="form-group" style="flex: 1;">
+                <!-- Inteligência Artificial -->
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-brain"></i>
+                        <div><h3>Inteligência Artificial (Gemini)</h3><p>Quando ativado, o Gemini responde dúvidas fora do fluxo padrão do menu.</p></div>
+                    </div>
+                    <form id="form-ai">
+                        <div class="form-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="cfg-ai-enabled">
+                                <span class="toggle-text">Ativar IA como fallback de respostas</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label>Google API Key (Gemini)</label>
+                            <input type="password" id="cfg-ai-apiKey" placeholder="AIza...">
+                        </div>
+                        <div class="form-group">
+                            <label>Prompt de Personalidade do Robô</label>
+                            <textarea id="cfg-ai-prompt" rows="4" placeholder="Você é um atendente simpático da loja {storeName}..."></textarea>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Telegram -->
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fab fa-telegram"></i>
+                        <div><h3>Alertas via Telegram</h3><p>Receba uma notificação no Telegram cada vez que um novo lead for cadastrado.</p></div>
+                    </div>
+                    <form id="form-telegram">
+                        <div class="form-group">
                             <label>Token do Bot Telegram</label>
-                            <input type="password" id="cfg-tg-token">
+                            <input type="password" id="cfg-tg-token" placeholder="123456:ABC...">
                         </div>
-                        <div class="form-group" style="flex: 1;">
+                        <div class="form-group">
                             <label>ID do Chat / Grupo</label>
-                            <input type="text" id="cfg-tg-chatId">
+                            <input type="text" id="cfg-tg-chatId" placeholder="-100123456789">
                         </div>
+                    </form>
+                </div>
+
+                <!-- Uploads -->
+                <div class="card config-section">
+                    <div class="config-section-header">
+                        <i class="fas fa-file-upload"></i>
+                        <div><h3>Arquivos do Sistema</h3><p>Envie o logotipo do painel e o catálogo PDF que o bot manda automaticamente para novos clientes de vendas.</p></div>
                     </div>
-                </form>
-                
-                <h2 style="margin-top: 40px;">Envio de Arquivos (Logo e Catálogo)</h2>
-                <div style="display: flex; gap: 20px;">
-                    <div class="form-group" style="flex:1;">
-                        <label>Logo do Painel</label>
-                        <input type="file" id="upload-logo" accept="image/*">
-                        <button class="btn btn-primary" onclick="uploadFile('logo')" style="margin-top:10px;">Subir Logo</button>
-                    </div>
-                    <div class="form-group" style="flex:1;">
-                        <label>Catálogo de Vendas (PDF Automático no WhatsApp)</label>
-                        <input type="file" id="upload-catalog" accept="application/pdf">
-                        <button class="btn btn-primary" onclick="uploadFile('catalog')" style="margin-top:10px;">Subir Catálogo</button>
+                    <div class="form-row-2">
+                        <div class="upload-box">
+                            <i class="fas fa-image"></i>
+                            <label>Logo do Painel</label>
+                            <input type="file" id="upload-logo" accept="image/*">
+                            <button class="btn btn-primary" onclick="uploadFile('logo')"><i class="fas fa-upload"></i> Subir Logo</button>
+                        </div>
+                        <div class="upload-box">
+                            <i class="fas fa-file-pdf"></i>
+                            <label>Catálogo de Produtos (PDF)</label>
+                            <input type="file" id="upload-catalog" accept="application/pdf">
+                            <button class="btn btn-primary" onclick="uploadFile('catalog')"><i class="fas fa-upload"></i> Subir Catálogo</button>
+                        </div>
                     </div>
                 </div>
 
-                <div class="actions" style="margin-top: 30px;">
-                    <button class="btn btn-success" style="width: 100%; font-size: 1.1em;" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Todas as Configurações Avançadas</button>
+                <!-- FAQ -->
+                <div class="card config-section" style="grid-column: 1 / -1;">
+                    <div class="config-section-header">
+                        <i class="fas fa-question-circle"></i>
+                        <div><h3>Base de Conhecimento (FAQ)</h3><p>O bot responde automaticamente se detectar essas palavras-chave na mensagem inicial do cliente.</p></div>
+                    </div>
+                    <div id="faq-container"></div>
+                    <div class="actions" style="margin-top: 10px;">
+                        <button class="btn btn-primary" onclick="addFaqRow('', '')"><i class="fas fa-plus"></i> Adicionar Regra</button>
+                    </div>
                 </div>
+
+            </div>
+            <div class="actions" style="margin-top: 10px; padding-bottom: 30px;">
+                <button class="btn btn-success" style="padding: 14px 40px; font-size: 1em;" onclick="saveConfig()"><i class="fas fa-save"></i> Salvar Todas as Configurações Avançadas</button>
             </div>
         </div>
 
