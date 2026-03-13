@@ -171,11 +171,12 @@ class WhatsAppBot {
         if (fs.existsSync(authPath)) {
             try {
                 this.log('Limpando pasta de autenticação .wwebjs_auth...');
-                fs.rmSync(authPath, { recursive: true, force: true });
-                this.log('Sessão limpa com sucesso!');
+                // Retentativas para lidar com arquivos travados no Windows (EBUSY)
+                fs.rmSync(authPath, { recursive: true, force: true, maxRetries: 3, retryDelay: 1000 });
+                this.log('Sessão limpa com sucesso! Inicie o bot novamente.');
                 return true;
             } catch (e) {
-                this.log(`Erro ao deletar pasta: ${e.message}. Tente fechar o programa e deletar a pasta .wwebjs_auth manualmente.`);
+                this.log(`Erro ao deletar pasta: ${e.message}. Tente fechar o programa e deletar a pasta manualmente.`);
                 return false;
             }
         }
@@ -386,10 +387,19 @@ class WhatsAppBot {
                         await sendMsg(config.messages.location);
                         break;
                     default:
-                        await sendMsg(config.messages.welcome, {
-                            sales: config.menuOptions.sales, services: config.menuOptions.services,
-                            status: config.menuOptions.status, attendant: config.menuOptions.attendant,
-                            location: config.menuOptions.location
+                        const defaultSales = config.menuOptions && config.menuOptions.sales ? config.menuOptions.sales : "Vendas";
+                        const defaultServices = config.menuOptions && config.menuOptions.services ? config.menuOptions.services : "Serviços";
+                        const defaultStatus = config.menuOptions && config.menuOptions.status ? config.menuOptions.status : "Status do Serviço";
+                        const defaultAttendant = config.menuOptions && config.menuOptions.attendant ? config.menuOptions.attendant : "Falar com Atendente";
+                        const defaultLocation = config.menuOptions && config.menuOptions.location ? config.menuOptions.location : "Localização";
+                        
+                        // Garante que config.messages exista
+                        const welcomeMsg = config.messages && config.messages.welcome ? config.messages.welcome : "Olá, seja bem-vindo!";
+
+                        await sendMsg(welcomeMsg, {
+                            sales: defaultSales, services: defaultServices,
+                            status: defaultStatus, attendant: defaultAttendant,
+                            location: defaultLocation
                         });
                         break;
                 }

@@ -510,7 +510,7 @@ async function loadAnalytics() {
                 datasets: [{
                     label: 'Leads por Categ.',
                     data: Object.values(data.byCategory),
-                    backgroundColor: ['#075e54', '#128c7e', '#25d366', '#34b7f1', '#ece5dd']
+                    backgroundColor: ['#007ea7', '#0097c9', '#0f172a', '#1e293b', '#64748b']
                 }]
             },
             options: { plugins: { title: { display: true, text: 'Distribuição de Serviços (Leads)' } } }
