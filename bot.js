@@ -546,6 +546,7 @@ class WhatsAppBot {
                     state.phone = state.phone || phoneRaw;
                     
                     // Salvar Lead no BD Local com proteção contra erros
+                    let leadObj = null;
                     try {
                         const isPkgLead = typeof process.pkg !== 'undefined';
                         const baseDirLead = isPkgLead ? path.dirname(process.execPath) : process.cwd();
@@ -554,7 +555,7 @@ class WhatsAppBot {
                         if (fs.existsSync(leadsPath)) {
                             try { leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8')); } catch(e){}
                         }
-                        const leadObj = {
+                        leadObj = {
                             name: state.customerName,
                             phone: state.phone,
                             email: state.email,
@@ -571,14 +572,19 @@ class WhatsAppBot {
                         this.log(`ERRO AO SALVAR LEAD: ${e.message}`);
                     }
 
-                    // Notificar Telegram
-                    this.notifyTelegram(`✅ *Lead Finalizado:* ${leadObj.name}\n📱 *Tel:* ${leadObj.phone}\n🛠️ *Setor:* ${leadObj.category}\n📝 *Pedido:* ${leadObj.request}`);
-
-                    // Enviar mensagem final para o cliente no WhatsApp
-                    if (state.type === 'venda') {
-                        await sendMsg(config.messages.checkout_sales, state);
+                    // Notificar Telegram e Finalizar (Só se o leadObj foi criado)
+                    if (leadObj) {
+                        this.notifyTelegram(`✅ *Lead Finalizado:* ${leadObj.name}\n📱 *Tel:* ${leadObj.phone}\n🛠️ *Setor:* ${leadObj.category}\n📝 *Pedido:* ${leadObj.request}`);
+                        
+                        // Enviar mensagem final para o cliente no WhatsApp
+                        if (state.type === 'venda') {
+                            await sendMsg(config.messages.checkout_sales, state);
+                        } else {
+                            await sendMsg(config.messages.checkout_support, state);
+                        }
                     } else {
-                        await sendMsg(config.messages.checkout_support, state);
+                        // Fallback caso a gravação falhe miseravelmente
+                        await sendMsg("Cadastro concluído com sucesso! Em breve entraremos em contato.");
                     }
 
                     delete userStates[from];

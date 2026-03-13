@@ -208,11 +208,13 @@ app.patch('/api/leads/:index/status', (req, res) => {
 app.get('/api/leads/:index/pdf', (req, res) => {
     const { index } = req.params;
     try {
+        if (!fs.existsSync(leadsPath)) return res.status(404).send("Arquivo leads.json não encontrado.");
+        
         let leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8'));
         const lead = leads[index];
-        if (!lead) return res.status(404).send("Lead não encontrado.");
+        if (!lead) return res.status(404).send("Lead não encontrado na base de dados.");
 
-        const PDFDocument = require('pdfkit'); // Carrega apenas ao gerar o PDF
+        const PDFDocument = require('pdfkit'); 
         const doc = new PDFDocument({ margin: 50 });
         let filename = `OS_${lead.name.replace(/\s/g, '_')}.pdf`;
         
@@ -221,11 +223,18 @@ app.get('/api/leads/:index/pdf', (req, res) => {
 
         doc.pipe(res);
 
-        // Header
-        const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
-        doc.fontSize(20).text(config.storeName || "Ordem de Serviço", { align: 'center' });
+        // Header - Tenta ler config com caminhos corrigidos
+        let storeName = "Ordem de Serviço";
+        try {
+            if (fs.existsSync(configPath)) {
+                const config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+                storeName = config.storeName || storeName;
+            }
+        } catch(e) {}
+
+        doc.fontSize(20).text(storeName, { align: 'center' });
         doc.moveDown();
-        doc.fontSize(12).text(`Data: ${lead.date}`, { align: 'right' });
+        doc.fontSize(12).text(`Data: ${lead.date || new Date().toLocaleString('pt-BR')}`, { align: 'right' });
         doc.moveDown();
 
         doc.fontSize(14).text("DADOS DO CLIENTE", { underline: true });
@@ -233,7 +242,7 @@ app.get('/api/leads/:index/pdf', (req, res) => {
         doc.fontSize(12).text(`Nome: ${lead.name}`);
         doc.text(`Telefone: ${lead.phone}`);
         doc.text(`E-mail: ${lead.email}`);
-        doc.text(`Tipo: ${lead.type}`);
+        doc.text(`Tipo: ${lead.customerType || lead.type || 'N/A'}`);
         doc.moveDown();
 
         doc.fontSize(14).text("DETALHES DO SERVIÇO", { underline: true });
@@ -248,6 +257,7 @@ app.get('/api/leads/:index/pdf', (req, res) => {
 
         doc.end();
     } catch(e) {
+        console.error("Erro interno no gerador de PDF:", e);
         res.status(500).send("Erro ao gerar PDF: " + e.message);
     }
 });
