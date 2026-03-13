@@ -1,0 +1,12 @@
+node_modules
+dist
+.git
+.github
+*.zip
+*.log
+.DS_Store
+.wwebjs_auth
+.wwebjs_cache
+leads.json
+config.json
+public/uploads

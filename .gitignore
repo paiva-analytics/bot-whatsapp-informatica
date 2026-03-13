@@ -6,3 +6,6 @@ npm-debug.log*
 .env
 *.bak
 dist/
+*.exe
+*.log
+error.log

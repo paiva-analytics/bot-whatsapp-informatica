@@ -15,7 +15,7 @@ body {
 /* Sidebar */
 .sidebar {
     width: 250px;
-    background-color: #075e54;
+    background-color: #0f172a;
     color: white;
     display: flex;
     flex-direction: column;
@@ -46,8 +46,8 @@ body {
 }
 
 .nav li:hover, .nav li.active {
-    background-color: #128c7e;
-    border-left: 4px solid #25d366;
+    background-color: #1e293b;
+    border-left: 4px solid #007ea7;
 }
 
 .footer-credits {
@@ -124,7 +124,7 @@ header h1 {
 .card h2 {
     margin-bottom: 15px;
     font-size: 18px;
-    color: #075e54;
+    color: #007ea7;
     border-bottom: 2px solid #eee;
     padding-bottom: 10px;
 }
@@ -154,8 +154,8 @@ header h1 {
 .btn-success:hover:not(:disabled) { background: #1da851; }
 .btn-danger { background: #dc3545; color: white; }
 .btn-danger:hover:not(:disabled) { background: #c82333; }
-.btn-primary { background: #075e54; color: white; }
-.btn-primary:hover:not(:disabled) { background: #054c44; }
+.btn-primary { background: #007ea7; color: white; }
+.btn-primary:hover:not(:disabled) { background: #006d91; }
 
 .button-group {
     display: flex;
@@ -237,7 +237,7 @@ header h1 {
 .kanban-header {
     padding: 15px;
     font-weight: bold;
-    color: #075e54;
+    color: #007ea7;
     border-bottom: 2px solid rgba(0,0,0,0.05);
 }
 .kanban-cards {
@@ -260,7 +260,7 @@ header h1 {
 .kanban-card .category-badge {
     font-size: 10px;
     padding: 2px 6px;
-    background: #075e54;
+    background: #007ea7;
     color: white;
     border-radius: 4px;
 }
@@ -297,7 +297,7 @@ header h1 {
     padding: 15px 20px;
     border-bottom: 1px solid #eee;
     font-weight: bold;
-    color: #075e54;
+    color: #007ea7;
 }
 .chat-messages {
     flex: 1;
@@ -326,7 +326,7 @@ header h1 {
     border-top: 1px solid #eee;
 }
 .chat-input-area button {
-    background: #075e54;
+    background: #007ea7;
     color: white;
     border: none;
     padding: 0 20px;

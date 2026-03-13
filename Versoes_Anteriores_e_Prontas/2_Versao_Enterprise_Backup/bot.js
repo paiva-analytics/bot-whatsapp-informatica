@@ -320,6 +320,14 @@ class WhatsAppBot {
                 const state = userStates[from];
                 state.lastInteraction = Date.now();
 
+                // Bloqueia mídia sem texto em etapas de cadastro
+                if (msg.hasMedia && !body) {
+                    if (state.stage !== 'main_menu') {
+                        await client.sendMessage(from, formatMsg(`📸 *Por favor, digite sua resposta em texto.*\nÁudios, fotos e vídeos não podem ser lidos nesta etapa do atendimento.`, { ...config, name: pushname }));
+                        return;
+                    }
+                }
+
                 await this.processMessage(from, body, bodyLow, pushname, state, config);
             } catch (error) {
                 this.log(`Erro ao processar mensagem: ${error.message}`);
@@ -361,6 +369,7 @@ class WhatsAppBot {
                         });
                         break;
                     case '3':
+                        state.stage = 'status_consulta';
                         await sendMsg(config.messages.status);
                         break;
                     case '4':
@@ -385,6 +394,11 @@ class WhatsAppBot {
                         break;
                 }
                 break;
+            case 'status_consulta':
+                this.notifyTelegram(`🔎 *Consulta de Status:* ${body}\n📱 *Tel:* ${from.replace(/\D/g, '')}`);
+                await sendMsg(`Aguarde um momento. Um atendente verificará o status do seu serviço e entrará em contato em breve.`);
+                delete userStates[from];
+                break;
             case 'sales_product_interest':
                 state.product = body;
                 state.type = 'venda';
@@ -396,7 +410,8 @@ class WhatsAppBot {
                 state.type = 'suporte';
                 if (config.devices[body]) {
                     state.device = config.devices[body];
-                    if (body === '2') { // iPhone assumed as id 2
+                    // Detecção dinâmica de iPhone baseada no nome da opção
+                    if (state.device.toLowerCase().includes('iphone')) {
                         state.stage = 'tech_support_iphone_model';
                         await sendMsg(`📱 *Escolha o modelo do seu iPhone:*\n\n1. iPhone 11\n2. iPhone 12\n3. iPhone 13\n4. iPhone 14\n5. iPhone 15\n6. Outro modelo`);
                     } else {
@@ -466,15 +481,24 @@ class WhatsAppBot {
                 break;
 
             case 'registration_name':
-                state.customerName = body;
-                state.stage = 'registration_phone';
-                await sendMsg(`Obrigado, *${state.customerName}*! Agora, qual o seu *WhatsApp* com DDD? (Ex: 61988887777)`);
+                if (body.length < 3) {
+                    await sendMsg(`⚠️ *Nome muito curto.* Por favor, digite seu nome completo (pelo menos 3 letras):`);
+                } else {
+                    state.customerName = body;
+                    state.stage = 'registration_phone';
+                    await sendMsg(`Obrigado, *${state.customerName}*! Agora, qual o seu *WhatsApp* com DDD? (Ex: 61988887777)`);
+                }
                 break;
 
             case 'registration_phone':
-                state.phone = body.replace(/\D/g, '');
-                state.stage = 'registration_email';
-                await sendMsg(`Perfeito! Agora, qual o seu *e-mail*?`);
+                const cleanPhone = body.replace(/\D/g, '');
+                if (cleanPhone.length < 10) {
+                    await sendMsg(`⚠️ *Telefone inválido.* Digite o número com DDD (ex: 61988887777):`);
+                } else {
+                    state.phone = cleanPhone;
+                    state.stage = 'registration_email';
+                    await sendMsg(`Perfeito! Agora, qual o seu *e-mail*?`);
+                }
                 break;
 
             case 'registration_email':
@@ -494,29 +518,41 @@ class WhatsAppBot {
                     const phoneRaw = from.split('@')[0];
                     state.phone = state.phone || phoneRaw;
                     
-                    // Salvar Lead no BD Local
-                    const isPkgLead = typeof process.pkg !== 'undefined';
-                    const baseDirLead = isPkgLead ? path.dirname(process.execPath) : process.cwd();
-                    const leadsPath = path.join(baseDirLead, 'leads.json');
-                    let leads = [];
-                    if (fs.existsSync(leadsPath)) {
-                        try { leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8')); } catch(e){}
+                    // Salvar Lead no BD Local com proteção contra erros
+                    try {
+                        const isPkgLead = typeof process.pkg !== 'undefined';
+                        const baseDirLead = isPkgLead ? path.dirname(process.execPath) : process.cwd();
+                        const leadsPath = path.join(baseDirLead, 'leads.json');
+                        let leads = [];
+                        if (fs.existsSync(leadsPath)) {
+                            try { leads = JSON.parse(fs.readFileSync(leadsPath, 'utf8')); } catch(e){}
+                        }
+                        const leadObj = {
+                            name: state.customerName,
+                            phone: state.phone,
+                            email: state.email,
+                            status: 'novo',
+                            type: state.customerType,
+                            category: state.type === 'venda' ? 'Vendas' : 'Suporte',
+                            request: state.type === 'venda' ? state.product : `${state.device} ${state.brand || ''} ${state.model || ''} - ${state.defect}`,
+                            date: new Date().toLocaleString('pt-BR')
+                        };
+                        leads.push(leadObj);
+                        fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2), 'utf8');
+                        this.log(`Lead salvo com sucesso: ${leadObj.name}`);
+                    } catch (e) {
+                        this.log(`ERRO AO SALVAR LEAD: ${e.message}`);
                     }
-                    const leadObj = {
-                        name: state.customerName,
-                        phone: state.phone,
-                        email: state.email,
-                        status: 'novo', // Default status for Kanban
-                        type: state.customerType,
-                        category: state.type === 'venda' ? 'Vendas' : 'Suporte',
-                        request: state.type === 'venda' ? state.product : `${state.device} ${state.brand || ''} ${state.model || ''} - ${state.defect}`,
-                        date: new Date().toLocaleString('pt-BR')
-                    };
-                    leads.push(leadObj);
-                    fs.writeFileSync(leadsPath, JSON.stringify(leads, null, 2), 'utf8');
 
                     // Notificar Telegram
                     this.notifyTelegram(`✅ *Lead Finalizado:* ${leadObj.name}\n📱 *Tel:* ${leadObj.phone}\n🛠️ *Setor:* ${leadObj.category}\n📝 *Pedido:* ${leadObj.request}`);
+
+                    // Enviar mensagem final para o cliente no WhatsApp
+                    if (state.type === 'venda') {
+                        await sendMsg(config.messages.checkout_sales, state);
+                    } else {
+                        await sendMsg(config.messages.checkout_support, state);
+                    }
 
                     delete userStates[from];
                 } else {

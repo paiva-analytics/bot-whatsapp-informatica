@@ -286,13 +286,18 @@ const PORT = 3000;
 server.listen(PORT, () => {
     console.log(`[SERVER] Painel iniciado em http://localhost:${PORT}`);
     
-    // Abre automaticamente o navegador na tela de Configuração
-    const url = `http://localhost:${PORT}`;
-    const startCmd = process.platform === 'win32' ? 'start' : process.platform === 'darwin' ? 'open' : 'xdg-open';
-    
-    require('child_process').exec(`${startCmd} ${url}`, (err) => {
-        if (err) {
-            console.log(`[AVISO] Não foi possível abrir o navegador automaticamente. Por favor, acesse manualmente: ${url}`);
-        }
-    });
+    // Abre automaticamente o navegador na tela de Configuração (Pula se estiver no Docker)
+    const isDocker = process.env.RUNNING_IN_DOCKER === 'true';
+    if (!isDocker) {
+        const url = `http://localhost:${PORT}`;
+        const startCmd = process.platform === 'win32' ? 'start' : process.platform === 'darwin' ? 'open' : 'xdg-open';
+        
+        require('child_process').exec(`${startCmd} ${url}`, (err) => {
+            if (err) {
+                console.log(`[AVISO] Não foi possível abrir o navegador automaticamente. Por favor, acesse manualmente: ${url}`);
+            }
+        });
+    } else {
+        console.log(`[DOCKER] Servidor rodando. Acesse via rede local na porta ${PORT}`);
+    }
 });
