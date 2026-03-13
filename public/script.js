@@ -121,11 +121,38 @@ socket.on('chat_message', (data) => {
     if (!chatHistory[contactId]) chatHistory[contactId] = [];
     chatHistory[contactId].push(data);
     
+    // PREMIUM UX: Tocar som de notificação se a mensagem não for minha
+    if (data.from !== 'me') {
+        playNotificationSound();
+    }
+    
     if (activeChat === contactId) {
         renderMessages(contactId);
     }
     renderChatList();
 });
+
+// PREMIUM UX: Função para tocar som de notificação (Plim) usando Web Audio API (sem arquivos externos)
+function playNotificationSound() {
+    try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); // Nota A5
+        oscillator.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.5);
+
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.5);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.5);
+    } catch (e) { console.warn('Audio not supported or blocked'); }
+}
 
 // ==========================================
 // CONFIGURAÇÕES (CARREGAR E SALVAR)
@@ -371,6 +398,40 @@ async function clearLeads() {
             loadLeads();
         } catch(e) { alert('Erro ao limpar leads.'); }
     }
+}
+
+// PREMIUM UX: Exportar Leads para CSV (Excel)
+async function exportLeadsToCSV() {
+    try {
+        const res = await fetch('/api/leads');
+        const leads = await res.json();
+        
+        if (leads.length === 0) return alert('Não há leads para exportar.');
+
+        let csvContent = "data:text/csv;charset=utf-8,";
+        csvContent += "Data,Nome,Tipo,Telefone,Email,Categoria,Pedido\n";
+
+        leads.forEach(l => {
+            const row = [
+                l.date,
+                l.name,
+                l.customerType || l.type,
+                l.phone,
+                l.email,
+                l.category,
+                `"${l.request.replace(/"/g, '""')}"`
+            ].join(",");
+            csvContent += row + "\n";
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `leads_whatsapp_${new Date().toLocaleDateString()}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    } catch(e) { alert('Erro ao exportar CSV.'); }
 }
 
 // ==========================================

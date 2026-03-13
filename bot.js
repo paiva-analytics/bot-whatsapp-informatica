@@ -244,8 +244,13 @@ class WhatsAppBot {
                 const pushname = contact.pushname || contact.name || 'Cliente';
                 const config = getConfig();
 
-                // 2. EMITIR PARA CHAT EM TEMPO REAL (PAINEL)
+                // 2. EMITIR PARA CHAT EM TEMPO REAL (PAINEL) e Marcar Lida
                 if(this.io) this.io.emit('chat_message', { from: msg.from, body: msg.body, pushname, timestamp: new Date() });
+                
+                // PREMIUM UX: Marcar mensagem instantaneamente como lida (tracinhos azuis)
+                try {
+                    await chat.sendSeen();
+                } catch(e) { /* ignore ignore se não suportado */ }
 
                 // 1. CHECAGEM DE HORÁRIO DE FUNCIONAMENTO (MESMA LÓGICA ANTERIOR...)
                 if (config.businessHours) {
@@ -337,8 +342,20 @@ class WhatsAppBot {
     }
 
     async processMessage(from, body, bodyLow, pushname, state, config) {
+        // Obter o chat para os efeitos de digitação
+        const chat = await client.getChatById(from);
+
         const sendMsg = async (text, vars = {}) => {
             const formatted = formatMsg(text, { ...config, ...vars, name: pushname });
+            
+            // PREMIUM UX: Simular a pessoa "digitando" por 1 segundo (Humanização)
+            try {
+                if (chat && chat.sendStateTyping) {
+                    await chat.sendStateTyping();
+                    await new Promise(r => setTimeout(r, 1000)); // Delay sutil de 1s
+                }
+            } catch(e) {}
+
             await client.sendMessage(from, formatted);
         };
 
