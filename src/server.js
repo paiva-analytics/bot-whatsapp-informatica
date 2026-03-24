@@ -47,7 +47,7 @@ const io = new Server(server);
 // Instancia o controlador do bot passando o web socket para enviar os logs da UI
 const myBot = new botController(io);
 
-const configPath = path.join(baseDir, 'config.json');
+const configPath = path.join(baseDir, 'config', 'default.json');
 const leadsPath = path.join(baseDir, 'leads.json');
 
 // Configuração do Multer para uploads
@@ -67,7 +67,7 @@ const storage = multer.diskStorage({
 });
 const upload = multer({ storage });
 
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, '..', 'public')));
 // Serve arquivos estáticos da pasta raiz publica também se estiver em prod
 app.use('/uploads', express.static(uploadDir));
 app.use(express.json());

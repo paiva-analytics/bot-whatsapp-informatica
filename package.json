@@ -2,10 +2,10 @@
   "name": "bot-whatsapp-informatica",
   "version": "1.0.0",
   "description": "Bot de WhatsApp para Loja de Informática e Assistência Técnica",
-  "main": "server.js",
-  "bin": "server.js",
+  "main": "src/server.js",
+  "bin": "src/server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node src/server.js",
     "build:win": "pkg . --targets node18-win-x64 --output dist/BotWhatsApp_Baby.exe --public-packages \"*\"",
     "docs": "jsdoc -c jsdoc.json"
   },
