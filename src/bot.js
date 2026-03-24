@@ -17,15 +17,39 @@ const getConfig = () => {
     try {
         const isPkg = typeof process.pkg !== 'undefined';
         const baseDir = isPkg ? path.dirname(process.execPath) : process.cwd();
-        const configPath = path.join(baseDir, 'config.json');
+        // Tenta primeiro o novo caminho (config/default.json)
+        let configPath = path.join(baseDir, 'config', 'default.json');
+        if (!fs.existsSync(configPath)) {
+            // Fallback para caminho antigo
+            configPath = path.join(baseDir, 'config.json');
+        }
         if (fs.existsSync(configPath)) {
             return JSON.parse(fs.readFileSync(configPath, 'utf8'));
         }
     } catch (e) {
-        console.error('Erro ao ler config.json:', e);
+        console.error('Erro ao ler configuração:', e);
     }
-    // Fallback minimal
-    return { storeName: "Loja", messages: { welcome: "Olá!" } };
+    // Fallback completo com todas as propriedades necessárias
+    return {
+        storeName: "Loja Padrão",
+        locationLink: "https://maps.google.com",
+        menuOptions: { sales: "Vendas", services: "Serviços", status: "Status", attendant: "Atendente", location: "Localização" },
+        devices: { "1": "Android", "2": "iPhone", "3": "Tablet", "4": "Notebook", "5": "MacBook" },
+        messages: {
+            welcome: "Olá, bem-vindo!",
+            sales: "Qual produto você procura?",
+            support: "Qual equipamento precisa de reparo?",
+            defects: "Qual o defeito?",
+            status: "Qual o número do seu pedido?",
+            checkout_sales: "Obrigado! Um vendedor entrará em contato.",
+            checkout_support: "Obrigado! Um técnico entrará em contato.",
+            attendant: "Um atendente irá ajudá-lo em breve.",
+            location: "Estamos aqui!"
+        },
+        faq: [],
+        telegram: { token: "", chatId: "" },
+        ai: { enabled: false, apiKey: "", prompt: "" }
+    };
 };
 
 const getWinChromePath = () => {
@@ -376,19 +400,22 @@ class WhatsAppBot {
                             } catch(e) { this.log(`Falha ao enviar catálogo: ${e.message}`); }
                         }
                         
-                        await sendMsg(config.messages.sales);
+                        await sendMsg((config.messages && config.messages.sales) || "Qual produto você procura?");
                         break;
                     case '2':
                         state.stage = 'tech_support_device';
-                        await sendMsg(config.messages.support, {
-                            device_1: config.devices["1"], device_2: config.devices["2"],
-                            device_3: config.devices["3"], device_4: config.devices["4"],
-                            device_5: config.devices["5"]
+                        const msgs = config.messages || {};
+                        await sendMsg(msgs.support || "Qual equipamento?", {
+                            device_1: (config.devices && config.devices["1"]) || "Device 1",
+                            device_2: (config.devices && config.devices["2"]) || "Device 2",
+                            device_3: (config.devices && config.devices["3"]) || "Device 3",
+                            device_4: (config.devices && config.devices["4"]) || "Device 4",
+                            device_5: (config.devices && config.devices["5"]) || "Device 5"
                         });
                         break;
                     case '3':
                         state.stage = 'status_consulta';
-                        await sendMsg(config.messages.status);
+                        await sendMsg((config.messages && config.messages.status) || "Qual o seu serviço?");
                         break;
                     case '4':
                         if (config.departments) {
@@ -397,11 +424,11 @@ class WhatsAppBot {
                             if (config.departments.support) text += `\nSuporte: wa.me/${config.departments.support.replace(/\D/g, '')}`;
                             await sendMsg(text);
                         } else {
-                            await sendMsg(config.messages.attendant);
+                            await sendMsg((config.messages && config.messages.attendant) || "Atendente irá contatar");
                         }
                         break;
                     case '5':
-                        await sendMsg(config.messages.location);
+                        await sendMsg((config.messages && config.messages.location) || "Nossa localização está aqui!");
                         break;
                     default:
                         const defaultSales = config.menuOptions && config.menuOptions.sales ? config.menuOptions.sales : "Vendas";
@@ -443,7 +470,7 @@ class WhatsAppBot {
                         await sendMsg(`📱 *Escolha o modelo do seu iPhone:*\n\n1. iPhone 11\n2. iPhone 12\n3. iPhone 13\n4. iPhone 14\n5. iPhone 15\n6. Outro modelo`);
                     } else {
                         state.stage = 'tech_support_brand';
-                        await sendMsg(`Qual é a *marca* do seu ${state.device}? (Ex: Samsung, Dell, Motorola...)`);
+                        await sendMsg(`Qual é a *marca* do seu ${state.device || 'equipamento'}? (Ex: Samsung, Dell, Motorola...)`);
                     }
                 } else {
                     await sendMsg(`Por favor, escolha uma opção válida de 1 a 5.`);
@@ -482,7 +509,7 @@ class WhatsAppBot {
             case 'tech_support_brand':
                 state.brand = body;
                 state.stage = 'tech_support_defect';
-                await sendMsg(config.messages.defects);
+                await sendMsg((config.messages && config.messages.defects) || "Qual é o defeito?");
                 break;
 
             case 'tech_support_defect':
