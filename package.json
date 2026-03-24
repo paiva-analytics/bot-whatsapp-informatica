@@ -6,7 +6,8 @@
   "bin": "server.js",
   "scripts": {
     "start": "node server.js",
-    "build:win": "pkg . --targets node18-win-x64 --output dist/BotWhatsApp_Baby.exe --public-packages \"*\""
+    "build:win": "pkg . --targets node18-win-x64 --output dist/BotWhatsApp_Baby.exe --public-packages \"*\"",
+    "docs": "jsdoc -c jsdoc.json"
   },
   "pkg": {
     "assets": [

@@ -1,0 +1,21 @@
+{
+  "tags": {
+    "allowUnknownTags": true
+  },
+  "source": {
+    "include": ["bot.js", "server.js", "config.json"],
+    "includePattern": ".+\\.js(doc|x)?$",
+    "excludePattern": "(^|\\/)node_modules\\/"
+  },
+  "plugins": [],
+  "opts": {
+    "destination": "docs/jsdoc",
+    "recurse": true,
+    "verbose": true
+  },
+  "templates": {
+    "default": {
+      "includeDate": false
+    }
+  }
+}
