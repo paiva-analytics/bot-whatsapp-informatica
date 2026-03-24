@@ -1,0 +1,10 @@
+{
+  "editor.formatOnSave": true,
+  "files.exclude": {
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/.wwebjs_auth": true
+  },
+  "javascript.validate.enable": true,
+  "eslint.enable": true
+}

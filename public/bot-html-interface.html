@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Controle HTML do Bot WhatsApp</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 2rem; background: #f5f5f5; }
+    .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.08); padding: 1rem; margin: 0 auto; max-width: 560px; }
+    button { margin: .2rem; padding: .6rem 1rem; border: none; border-radius: 5px; cursor: pointer; }
+    button.start { background: #28a745; color: #fff; }
+    button.stop { background: #dc3545; color: #fff; }
+    button.reset { background: #ffc107; color: #333; }
+    #status { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Bot WhatsApp (HTML)</h1>
+    <p>Controlador simples via endpoints REST do servidor Node.</p>
+
+    <p>Status do bot: <span id="status">carregando...</span></p>
+
+    <button class="start" onclick="botAction('start')">Iniciar Bot</button>
+    <button class="stop" onclick="botAction('stop')">Parar Bot</button>
+    <button class="reset" onclick="botAction('reset')">Limpar Sessão</button>
+
+    <h2>Conexão</h2>
+    <p>URL base: <code>/api</code></p>
+
+    <div id="msg" style="margin-top:1rem;color:#333"></div>
+  </div>
+
+  <script>
+    async function refreshStatus() {
+      try {
+        const r = await fetch('/api/status');
+        const data = await r.json();
+        document.getElementById('status').textContent = data.status || 'desconhecido';
+      } catch (err) {
+        document.getElementById('status').textContent = 'erro';
+        console.error(err);
+      }
+    }
+
+    async function botAction(action) {
+      const msgEl = document.getElementById('msg');
+      msgEl.textContent = 'Enviando ' + action + '...';
+      try {
+        const r = await fetch('/api/action', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action })
+        });
+        const data = await r.json();
+        msgEl.textContent = 'Resposta: ' + (data.message || JSON.stringify(data));
+      } catch (err) {
+        msgEl.textContent = 'Erro: ' + err.message;
+        console.error(err);
+      }
+      await refreshStatus();
+    }
+
+    refreshStatus();
+    setInterval(refreshStatus, 5000);
+  </script>
+</body>
+</html>
