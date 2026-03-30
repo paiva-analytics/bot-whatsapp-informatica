@@ -1,29 +1,89 @@
-# 📱 Bot de WhatsApp - Tech 10 Informática & Assistência Técnica 🔧💻
+# 📱 Bot WhatsApp - Portfólio Profissional (Estudante ADS)
 
 ![WhatsApp Bot](https://img.shields.io/badge/WhatsApp-Bot-25D366?style=for-the-badge&logo=whatsapp&logoColor=white)
-![Versão Baby](https://img.shields.io/badge/Versão-Baby-FF69B4?style=for-the-badge&logo=heart&logoColor=white)
-![Versão Enterprise](https://img.shields.io/badge/Versão-Enterprise-FFD700?style=for-the-badge&logo=crown&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-blue?style=for-the-badge)
+![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
 
-Sistema de atendimento automatizado desenvolvido sob medida para otimizar processos de vendas e suporte técnico, focado em alta conversão e organização de leads.
+## 🎓 Sobre mim
+
+**Douglas Weslem da Silva Paiva** — Estudante de Análise e Desenvolvimento de Sistemas, apaixonado por tecnologia e automação de processos. Trabalho com desenvolvimento fullstack em Node.js e interfaces interativas, produzindo software real para negócios.
+
+- 📍 Localização: Curitiba, Brasil
+- 📧 E-mail: douglaspaiva@protonmail.com
+- 🔗 Perfil: https://github.com/paiva-analytics
+
+## 💡 Sobre o projeto
+
+Bot de atendimento via WhatsApp com painel de controle completo, criado para demonstrar habilidades em:
+- Integração com WhatsApp Web (whatsapp-web.js)
+- Backend Node.js + Express
+- Frontend interativo (HTML/CSS/JS) com Kanban e chat
+- Geração de PDF de Ordem de Serviço (PDFKit)
+- Análise e visualização em tempo real (Chart.js)
+- Automatização de login via QR Code e gerenciamento de sessão
+
+## 🧩 Stack Tecnológica
+
+- Node.js
+- Express
+- whatsapp-web.js
+- socket.io
+- puppeteer-core
+- pdfkit
+- chart.js
+- qrcode-terminal
+- @google/generative-ai (opcional)
 
 ---
 
-## 👨‍🎓 Sobre o Desenvolvedor
+## 🚀 Como usar (local)
 
-**Desenvolvedor:** Douglas Weslem da Silva Paiva  
-**Formação:** Estudante de Análise e Desenvolvimento de Sistemas  
-**E-mail:** douglaspaiva@protonmail.com  
-
-> 💼 **Portfólio Profissional** - Este projeto demonstra experiência em desenvolvimento fullstack, automação, integração com APIs externas e gestão de projetos reais.
+1. Clonar o repositório:
+   ```bash
+   git clone https://github.com/paiva-analytics/bot-whatsapp-informatica.git
+   cd bot-whatsapp-informatica
+   ```
+2. Instalar dependências:
+   ```bash
+   npm install
+   ```
+3. Iniciar servidor:
+   ```bash
+   npm start
+   ```
+4. Abrir no navegador:
+   - Painel completo: `http://localhost:3000/`
+   - Controle HTML simples: `http://localhost:3000/bot-html-interface.html`
 
 ---
 
-## ⚖️ Propriedade Intelectual & Licença
-**Licença:** Proprietária / Todos os Direitos Reservados  
-Este é um projeto de portfólio desenvolvido como estudante de Análise e Desenvolvimento de Sistemas. Interessado em oportunidades na área? Veja o código e entre em contato!
+## ⚙️ Scripts utilitários
+
+- **iniciar-bot.sh**: inicia bot + redireciona para interface
+- **Bot-WhatsApp.desktop**: atalho de desktop para executar o bot rapidamente
+- **abrir-bot.html**: página local para redirecionar para a interface do bot
+
+---
+
+## 🏷️ Tópicos importantes para recrutadores
+- Chat automático e fluxo de atendimento
+- Kanban CRM para gestão de leads
+- Controle de sessão e autenticação com QR Code
+- Geração de documentos e relatórios
+- Código modular para manutenção e upgrade
+
+---
+
+## 📌 Licença
+MIT License (arquivo `LICENSE` incluído)
+
+---
+
+## 📁 Links úteis
+- Repositório: https://github.com/paiva-analytics/bot-whatsapp-informatica
+- Perfil: https://github.com/paiva-analytics
+
 
 ---
 
