@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Bot WhatsApp
+Comment=Inicie o Bot WhatsApp com um clique
+Exec=bash /home/paivadouglas187/arquivos\ do\ linux/bot-whatsapp/iniciar-bot.sh
+Path=/home/paivadouglas187/arquivos do linux/bot-whatsapp
+Icon=application-x-executable
+Terminal=true
+Categories=Utility;
+StartupNotify=true

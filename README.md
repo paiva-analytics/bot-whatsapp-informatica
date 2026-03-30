@@ -5,14 +5,25 @@
 ![Versão Enterprise](https://img.shields.io/badge/Versão-Enterprise-FFD700?style=for-the-badge&logo=crown&logoColor=black)
 ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Status](https://img.shields.io/badge/Status-Em%20Desenvolvimento-blue?style=for-the-badge)
 
 Sistema de atendimento automatizado desenvolvido sob medida para otimizar processos de vendas e suporte técnico, focado em alta conversão e organização de leads.
 
 ---
 
-## ⚖️ Propriedade Intelectual
+## 👨‍🎓 Sobre o Desenvolvedor
+
 **Desenvolvedor:** Douglas Weslem da Silva Paiva  
-**Licença:** Proprietária / Todos os Direitos Reservados
+**Formação:** Estudante de Análise e Desenvolvimento de Sistemas  
+**E-mail:** douglaspaiva@protonmail.com  
+
+> 💼 **Portfólio Profissional** - Este projeto demonstra experiência em desenvolvimento fullstack, automação, integração com APIs externas e gestão de projetos reais.
+
+---
+
+## ⚖️ Propriedade Intelectual & Licença
+**Licença:** Proprietária / Todos os Direitos Reservados  
+Este é um projeto de portfólio desenvolvido como estudante de Análise e Desenvolvimento de Sistemas. Interessado em oportunidades na área? Veja o código e entre em contato!
 
 ---
 
