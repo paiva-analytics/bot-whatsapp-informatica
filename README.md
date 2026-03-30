@@ -58,10 +58,32 @@ Bot de atendimento via WhatsApp com painel de controle completo, criado para dem
 
 ---
 
+## 📁 Estrutura do Projeto
+
+```
+bot-whatsapp-informatica/
+├── 📁 config/              # Configurações (default.json)
+├── 📁 docs/                # Documentação completa
+├── 📁 public/              # Interface web (HTML, CSS, JS)
+├── 📁 scripts/             # Scripts de inicialização e atalhos
+├── 📁 src/                 # Código fonte (server.js, bot.js)
+├── 📄 .editorconfig        # Configuração de editor
+├── 📄 .gitignore          # Arquivos ignorados pelo Git
+├── 📄 CHANGELOG.md        # Histórico de mudanças
+├── 📄 CONTRIBUTING.md     # Como contribuir
+├── 📄 docker-compose.yml  # Configuração Docker
+├── 📄 Dockerfile          # Imagem Docker
+├── 📄 jsdoc.json          # Configuração JSDoc
+├── 📄 LICENSE             # Licença MIT
+├── 📄 package.json        # Dependências Node.js
+├── 📄 README.md           # Este arquivo
+└── 📄 RECRUTADORES.md     # Guia para recrutadores
+```
+
 ## ⚙️ Scripts utilitários
 
-- **iniciar-bot.sh**: inicia bot + redireciona para interface
-- **Bot-WhatsApp.desktop**: atalho de desktop para executar o bot rapidamente
+- **scripts/iniciar-bot.sh**: inicia bot + redireciona para interface
+- **scripts/Bot-WhatsApp.desktop**: atalho de desktop para executar o bot rapidamente
 - **abrir-bot.html**: página local para redirecionar para a interface do bot
 
 ---
